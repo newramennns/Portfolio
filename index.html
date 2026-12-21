@@ -4,15 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cinematic portfolio</title>
-<meta name="claude:search" content="A dark, cinematic portfolio website with a Thai-language interface, styled like an independent film studio's site: a full-bleed rotating hero of featured works, a poster grid with category filters, and a full-screen page for each project with its photos, videos, credits and links. Editors upload images and videos, edit any heading, menu label or description in place, attach links, and every link gets a scannable QR code to copy or download. Also called a showcase, gallery or reel.">
+<meta name="claude:search" content="A dark, cinematic portfolio website with a Thai-language interface, styled like an independent film studio's site: a full-bleed rotating hero of featured works, a poster grid with category filters, and a full-screen page for each project with its photos, videos, credits and links. Editors add and delete works (with undo), upload images and videos, edit any heading, menu label or description in place, format descriptions with bold, headings, lists, quotes, accent colour and links, and switch the site theme: colour presets or custom colours, heading and body fonts, heading size and button shape. Every link gets a scannable QR code to copy or download. Also called a showcase, gallery or reel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try{var t=JSON.parse(localStorage.getItem('pf-theme-v1')||'null'),r=document.documentElement;if(t&&t.v){for(var k in t.v)if(/^--[a-z-]+$/.test(k)&&/^[\w\s#"',.\/%-]{1,200}$/.test(t.v[k]))r.style.setProperty(k,t.v[k]);if(t.cs==='light'||t.cs==='dark')r.style.colorScheme=t.cs;(t.fonts||[]).forEach(function(u){if(/^https:\/\/fonts\.googleapis\.com\/css2\?[\w+:;@&=.-]+$/.test(u)){var l=document.createElement('link');l.rel='stylesheet';l.href=u;l.setAttribute('data-gf',u);document.head.appendChild(l)}})}}catch(e){}</script>
 <style>
-:root{color-scheme:dark;--bg:#000;--ink:#fff;--mute:#9b9b9b;--line:#262626;--panel:#0e0e0e;--acc:#ff4a1c;--f:"Archivo","Anuphan",system-ui,-apple-system,"Segoe UI",sans-serif;--g:max(4vw,16px);--ar:4/5}
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--acc:#ff4a1c;--acc-ink:#fff;--f:"Archivo","Anuphan",system-ui,-apple-system,"Segoe UI",sans-serif;--hf:"Archivo","Anuphan",system-ui,sans-serif;--hs:1;--up:uppercase;--r:999px;--g:max(4vw,16px);--ar:4/5;
+--mute:color-mix(in srgb,var(--ink) 60%,var(--bg));--soft:color-mix(in srgb,var(--ink) 86%,var(--bg));--line:color-mix(in srgb,var(--ink) 15%,var(--bg));--line2:color-mix(in srgb,var(--ink) 25%,var(--bg));--line3:color-mix(in srgb,var(--ink) 40%,var(--bg));--sur:color-mix(in srgb,var(--ink) 5%,var(--bg));--sur2:color-mix(in srgb,var(--ink) 9%,var(--bg));--panel:color-mix(in srgb,var(--ink) 4%,var(--bg));--glass:color-mix(in srgb,var(--bg) 88%,transparent);--danger:color-mix(in srgb,#e5484d 78%,var(--ink))}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f);overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f);overflow-x:clip;transition:background-color .35s,color .35s}
 a{color:inherit;text-decoration:none}
 img,video,svg{max-width:100%;display:block}
 button,input,textarea,select{font:inherit;color:inherit}
@@ -22,88 +24,106 @@ button{cursor:pointer}
 .wrap{padding-inline:var(--g)}
 
 /* header */
-.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;height:64px;padding-inline:var(--g);background:rgba(0,0,0,.86);backdrop-filter:blur(8px)}
-.logo{font-weight:800;font-stretch:112%;font-size:clamp(20px,2.4vw,28px);line-height:1;letter-spacing:-.01em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;height:64px;padding-inline:var(--g);background:var(--glass);backdrop-filter:blur(8px)}
+.logo{font-family:var(--hf);font-weight:800;font-stretch:112%;font-size:clamp(20px,2.4vw,28px);line-height:1.3;letter-spacing:-.01em;text-transform:var(--up);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
 .top nav{margin-left:auto;display:flex;align-items:center}
 .top nav a{min-height:44px;display:inline-flex;align-items:center;padding:0 clamp(6px,1.2vw,14px);font-size:15px;font-weight:500}
 .top nav a:hover{color:var(--mute)}
-#editBtn{min-height:44px;margin-left:6px;padding:0 14px;border:1px solid #444;background:none;border-radius:999px;font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#editBtn{min-height:44px;margin-left:6px;padding:0 14px;border:1px solid var(--line3);background:none;border-radius:var(--r);font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 #editBtn svg{width:16px;height:16px}
 #editBtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
-/* hero */
-.hero{position:relative;height:min(82vh,820px);min-height:440px;overflow:hidden;background:#0b0b0b}
-.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .9s,visibility .9s}
+/* hero (text over photos stays white) */
+.hero{position:relative;height:min(82vh,820px);min-height:440px;overflow:hidden;background:var(--sur)}
+.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .9s,visibility .9s;color:#fff}
 .slide.on{opacity:1;visibility:visible}
 .slide>img,.slide>video,.slide>svg,.slide>.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .slide::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45) 0,transparent 26%,transparent 48%,rgba(0,0,0,.88) 100%)}
 .cap{position:absolute;z-index:2;left:var(--g);right:var(--g);bottom:clamp(64px,7vw,88px);display:flex;align-items:flex-end;justify-content:space-between;gap:16px 32px;flex-wrap:wrap}
 .cap .meta{margin:0 0 8px;color:#d6d6d6;font-size:15px}
-.cap h2{margin:0;font-size:clamp(44px,8.6vw,132px);line-height:1;font-weight:800;font-stretch:86%;letter-spacing:-.028em;overflow-wrap:anywhere}
-.view{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 20px;border:1px solid rgba(255,255,255,.7);border-radius:999px;font-weight:600;font-size:15px;white-space:nowrap}
+.cap h2{margin:0;font-family:var(--hf);font-size:calc(clamp(44px,8.6vw,132px)*var(--hs));line-height:1.04;font-weight:800;font-stretch:86%;letter-spacing:-.028em;overflow-wrap:anywhere}
+.view{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 20px;border:1px solid rgba(255,255,255,.7);border-radius:var(--r);font-weight:600;font-size:15px;white-space:nowrap}
 .slide:hover .view{background:#fff;color:#000}
-.hctl{position:absolute;z-index:3;left:var(--g);right:var(--g);bottom:18px;display:flex;align-items:center;gap:12px}
+.hctl{position:absolute;z-index:3;left:var(--g);right:var(--g);bottom:18px;display:flex;align-items:center;gap:12px;color:#fff}
 .hctl .bars{display:flex;gap:6px;flex:1}
 .hctl .bars button{flex:1;max-width:72px;height:44px;border:0;background:none;padding:0;position:relative}
 .hctl .bars button::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:rgba(255,255,255,.3)}
 .hctl .bars button[aria-current=true]::before{background:#fff}
 .hctl .num{font-size:14px;color:#ccc;font-variant-numeric:tabular-nums}
 .ib{width:44px;height:44px;display:inline-grid;place-items:center;border:0;background:none;color:inherit;border-radius:50%}
-.ib:hover{background:rgba(255,255,255,.12)}
+.ib:hover{background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.hctl .ib:hover{background:rgba(255,255,255,.16)}
 .ib svg{width:22px;height:22px}
-.hempty{position:absolute;inset:0;display:grid;align-content:end;padding:0 var(--g) clamp(48px,7vw,88px);background:radial-gradient(120% 80% at 70% 20%,#1d1d1d,#000 70%)}
-.hempty h2{margin:0;font-size:clamp(56px,12vw,190px);line-height:.86;font-weight:800;font-stretch:80%;letter-spacing:-.035em;text-transform:uppercase;overflow-wrap:anywhere}
+.hempty{position:absolute;inset:0;display:grid;align-content:end;padding:0 var(--g) clamp(48px,7vw,88px);background:radial-gradient(120% 80% at 70% 20%,var(--sur2),var(--bg) 70%)}
+.hempty h2{margin:0;font-family:var(--hf);font-size:calc(clamp(56px,12vw,190px)*var(--hs));line-height:.92;font-weight:800;font-stretch:80%;letter-spacing:-.035em;text-transform:var(--up);overflow-wrap:anywhere}
 .hempty p{margin:16px 0 0;color:var(--mute);max-width:52ch}
 
 /* work grid */
 .bar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding-block:clamp(36px,5vw,64px) 20px}
-.bar h2{margin:0;font-size:clamp(34px,4.6vw,56px);line-height:1;font-weight:800;font-stretch:88%;letter-spacing:-.02em}
-.bar h2 small{font-size:.42em;font-weight:500;color:var(--mute);letter-spacing:0;margin-left:10px;vertical-align:super}
+.bar h2{margin:0;font-family:var(--hf);font-size:calc(clamp(34px,4.6vw,56px)*var(--hs));line-height:1.1;font-weight:800;font-stretch:88%;letter-spacing:-.02em}
+.bar h2 small{font-family:var(--f);font-size:.42em;font-weight:500;color:var(--mute);letter-spacing:0;margin-left:10px;vertical-align:super}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:100%}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #333;background:none;font-size:15px;white-space:nowrap}
-.chip:hover{border-color:#777}
+.chip{flex:none;min-height:44px;padding:0 18px;border-radius:var(--r);border:1px solid var(--line2);background:none;font-size:15px;white-space:nowrap}
+.chip:hover{border-color:var(--mute)}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.note{margin:0 0 20px;padding:12px 16px;border-left:2px solid var(--acc);background:#0f0f0f;color:#cfcfcf;font-size:15px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
-.note .btn{margin-left:auto}
+.note{margin:0 0 20px;padding:12px 16px;border-left:2px solid var(--acc);background:var(--sur);color:var(--soft);font-size:15px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.note .nb{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,270px),1fr));gap:clamp(22px,3vw,40px) clamp(10px,1.4vw,20px);padding-bottom:clamp(56px,8vw,112px)}
+.empty{grid-column:1/-1;margin:0;padding:40px 0;color:var(--mute);font-size:17px}
 .tile{position:relative}
 .tile>a{display:block}
-.tile .m{position:relative;aspect-ratio:var(--ar);overflow:hidden;background:#141414}
+.tile .m{position:relative;aspect-ratio:var(--ar);overflow:hidden;background:var(--sur2)}
 .tile .m>img,.tile .m>video,.tile .m>svg,.tile .m>.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.7,.2,1),opacity .4s}
 .tile>a:hover .m>*:first-child{transform:scale(1.045)}
 .tile .t{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-top:12px}
-.tile h3{margin:0;font-size:clamp(16px,1.5vw,19px);font-weight:700;line-height:1.2}
+.tile h3{margin:0;font-size:clamp(16px,1.5vw,19px);font-weight:700;line-height:1.25}
 .tile .k{color:var(--mute);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tile .c{color:var(--mute);font-size:14px;margin-top:2px}
-.tag{position:absolute;z-index:1;top:10px;left:10px;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;background:rgba(0,0,0,.62);border-radius:999px;font-size:13px}
+.tag{position:absolute;z-index:1;top:10px;left:10px;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;background:rgba(0,0,0,.62);color:#fff;border-radius:999px;font-size:13px}
 .tag svg{width:12px;height:12px}
-.tools{position:absolute;z-index:2;top:8px;right:8px;display:flex;gap:4px}
-.tools button{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:#fff;color:#000}
+.tools{position:absolute;z-index:2;top:8px;right:8px;left:8px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;pointer-events:none}
+.tools button{pointer-events:auto;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--ink);color:var(--bg);box-shadow:0 2px 10px rgba(0,0,0,.3)}
 .tools button svg{width:18px;height:18px}
-.tools button:hover{background:var(--acc);color:#fff}
-.addtile{display:grid;place-items:center;align-content:center;gap:10px;aspect-ratio:var(--ar);border:1px dashed #444;background:none;width:100%;color:var(--mute);font-size:15px}
-.addtile:hover{border-color:#fff;color:#fff}
+.tools button:hover{background:var(--acc);color:var(--acc-ink)}
+.tools button.dl:hover{background:#d93a2b;color:#fff}
+.addtile{display:grid;place-items:center;align-content:center;gap:10px;aspect-ratio:var(--ar);border:1px dashed var(--line3);background:none;width:100%;color:var(--mute);font-size:15px}
+.addtile:hover{border-color:var(--ink);color:var(--ink)}
 .addtile svg{width:36px;height:36px}
-.skel{aspect-ratio:var(--ar);background:linear-gradient(100deg,#111 30%,#1a1a1a 50%,#111 70%) 0 0/300% 100%;animation:sh 1.4s linear infinite}
+.skel{aspect-ratio:var(--ar);background:linear-gradient(100deg,var(--sur) 30%,var(--sur2) 50%,var(--sur) 70%) 0 0/300% 100%;animation:sh 1.4s linear infinite}
 @keyframes sh{to{background-position:-300% 0}}
-.ph{display:grid;place-items:center;background:#161616;color:#3a3a3a;font-weight:800;font-size:clamp(40px,6vw,80px);font-stretch:80%;text-transform:uppercase}
+.ph{display:grid;place-items:center;background:var(--sur2);color:var(--line2);font-weight:800;font-size:clamp(40px,6vw,80px);font-stretch:80%;text-transform:uppercase}
 
 /* about + contact */
 .about{border-top:1px solid var(--line);padding-block:clamp(56px,8vw,120px)}
-.about .big{margin:0 0 clamp(32px,5vw,64px);font-size:clamp(34px,5.4vw,76px);line-height:1.02;font-weight:700;font-stretch:90%;letter-spacing:-.022em;max-width:20ch}
+.about .big{margin:0 0 clamp(32px,5vw,64px);font-family:var(--hf);font-size:calc(clamp(34px,5.4vw,76px)*var(--hs));line-height:1.12;font-weight:700;font-stretch:90%;letter-spacing:-.022em;max-width:20ch}
 .cols{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(32px,6vw,96px)}
-.cols .txt{font-size:17px;line-height:1.75;color:#dcdcdc;white-space:pre-line;max-width:62ch;margin:0}
+.cols .txt{font-size:17px;line-height:1.75;color:var(--soft);max-width:62ch;margin:0}
 .ct h3{margin:0 0 14px;font-size:14px;font-weight:500;color:var(--mute)}
-.mail{display:inline-block;font-size:clamp(22px,2.6vw,34px);font-weight:700;line-height:1.2;overflow-wrap:anywhere;border-bottom:2px solid #fff}
+.mail{display:inline-block;font-size:clamp(22px,2.6vw,34px);font-weight:700;line-height:1.2;overflow-wrap:anywhere;border-bottom:2px solid var(--ink)}
 .mail:hover{color:var(--acc);border-color:var(--acc)}
-.ct .ph2{margin:10px 0 0;color:#cfcfcf}
-.sitecard{display:flex;gap:16px;align-items:center;margin-top:28px;padding:14px;background:#0f0f0f}
+.ct .ph2{margin:10px 0 0;color:var(--soft)}
+.sitecard{display:flex;gap:16px;align-items:center;margin-top:28px;padding:14px;background:var(--sur)}
 .sitecard .q{width:92px;flex:none;cursor:pointer}
 .sitecard p{margin:0;font-size:14px;color:var(--mute)}
 .sitecard b{display:block;color:var(--ink);font-size:15px}
 .ph-note{color:var(--mute);font-style:normal}
 @media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+
+/* formatted text (descriptions, about) */
+.rt>*{margin:0 0 .85em}
+.rt>:last-child{margin-bottom:0}
+.rt .rh{margin:1.3em 0 .45em;font-family:var(--hf);font-size:1.3em;line-height:1.3;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+.rt>.rh:first-child{margin-top:0}
+.rt blockquote{margin-inline:0;padding:.1em 0 .1em 1em;border-left:3px solid var(--acc);font-size:1.12em;color:var(--ink)}
+.rt ul,.rt ol{padding-left:1.4em}
+.rt li{margin:.3em 0}
+.rt li::marker{color:var(--acc)}
+.rt a{text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:1.5px;text-underline-offset:3px}
+.rt a:hover{color:var(--acc)}
+.rt .acc{color:var(--acc)}
+.rt strong{font-weight:700}
+.rt .al-c{text-align:center}.rt .al-r{text-align:right}
 
 /* link list with QR */
 .links{list-style:none;padding:0;margin:24px 0 0;border-top:1px solid var(--line)}
@@ -124,49 +144,52 @@ footer nav a:hover{color:var(--ink)}
 
 /* detail page */
 #detail{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
-.dtop{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px;padding-inline:var(--g);background:rgba(0,0,0,.88);backdrop-filter:blur(8px)}
-.close{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px 0 14px;font-size:15px;font-weight:500;border-radius:999px}
-.close:hover{background:#1a1a1a}
+.dtop{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px;padding-inline:var(--g);background:var(--glass);backdrop-filter:blur(8px)}
+.dtop .acts{display:flex;gap:6px;align-items:center;flex:none}
+.close{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px 0 14px;font-size:15px;font-weight:500;border-radius:var(--r)}
+.close:hover{background:var(--sur2)}
 .close svg{width:22px;height:22px}
-.stage{position:relative;height:min(74vh,780px);min-height:280px;background:#070707}
+.stage{position:relative;height:min(74vh,780px);min-height:280px;background:var(--sur)}
 .stage>img,.stage>video,.stage>svg,.stage>.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .stage>svg{object-fit:cover}
-.stage .ib{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.55);z-index:2}
+.stage .ib{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.55);color:#fff;z-index:2}
 .stage .ib:hover{background:#fff;color:#000}
 .stage .pv{left:12px}.stage .nx{right:12px}
-.stage .ctr{position:absolute;right:16px;bottom:14px;z-index:2;padding:2px 10px;border-radius:999px;background:rgba(0,0,0,.6);font-size:13px;font-variant-numeric:tabular-nums}
+.stage .ctr{position:absolute;right:16px;bottom:14px;z-index:2;padding:2px 10px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;font-variant-numeric:tabular-nums}
 .thumbs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px var(--g) 0;scrollbar-width:thin}
-.thumbs button{flex:none;width:88px;aspect-ratio:1;scroll-snap-align:start;border:2px solid transparent;padding:0;background:#151515;overflow:hidden;position:relative;opacity:.6}
-.thumbs button[aria-current=true]{border-color:#fff;opacity:1}
+.thumbs button{flex:none;width:88px;aspect-ratio:1;scroll-snap-align:start;border:2px solid transparent;padding:0;background:var(--sur2);overflow:hidden;position:relative;opacity:.6}
+.thumbs button[aria-current=true]{border-color:var(--ink);opacity:1}
 .thumbs button:hover{opacity:1}
 .thumbs img,.thumbs video,.thumbs svg{width:100%;height:100%;object-fit:cover}
 .thumbs .tag{top:4px;left:4px;height:22px;padding:0 6px}
 .dbody{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,6vw,96px);padding-block:clamp(32px,5vw,64px)}
 .dbody .meta{margin:0 0 10px;color:var(--mute);font-size:15px}
-.dbody h1{margin:0 0 28px;font-size:clamp(44px,6.6vw,96px);line-height:1.02;font-weight:800;font-stretch:86%;letter-spacing:-.028em;overflow-wrap:anywhere}
+.dbody h1{margin:0 0 28px;font-family:var(--hf);font-size:calc(clamp(44px,6.6vw,96px)*var(--hs));line-height:1.08;font-weight:800;font-stretch:86%;letter-spacing:-.028em;overflow-wrap:anywhere}
 .facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 28px;margin:0;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
 .facts dt{color:var(--mute)}.facts dd{margin:0}
-.desc{margin:0;font-size:17px;line-height:1.75;color:#e2e2e2;white-space:pre-line;max-width:64ch}
+.desc{margin:0;font-size:17px;line-height:1.75;color:var(--soft);max-width:64ch}
 .dbody h3{margin:36px 0 0;font-size:14px;font-weight:500;color:var(--mute)}
 .pageqr{margin-top:28px}
 .next{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding-block:clamp(32px,5vw,64px) clamp(48px,7vw,96px)}
 .next span{color:var(--mute);font-size:15px}
-.next b{display:block;font-size:clamp(36px,6vw,88px);line-height:1.02;font-weight:800;font-stretch:86%;letter-spacing:-.025em;overflow-wrap:anywhere}
+.next b{display:block;font-family:var(--hf);font-size:calc(clamp(36px,6vw,88px)*var(--hs));line-height:1.08;font-weight:800;font-stretch:86%;letter-spacing:-.025em;overflow-wrap:anywhere}
 .next:hover b{color:var(--acc)}
 .next svg{width:clamp(36px,5vw,64px);height:auto;flex:none}
 @media(max-width:800px){.dbody{grid-template-columns:minmax(0,1fr)}.stage{height:min(62vh,560px)}}
 
 /* buttons + forms */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;font-size:15px;border-radius:999px;white-space:nowrap}
-.btn:hover{background:#d9d9d9}
-.btn.ghost{background:transparent;color:var(--ink);border-color:#444}
-.btn.ghost:hover{border-color:#fff}
-.btn.danger{background:transparent;color:#ff7a5c;border-color:#5a2a20}
-.btn.danger.arm{background:#c2321a;color:#fff;border-color:#c2321a}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;font-size:15px;border-radius:var(--r);white-space:nowrap}
+.btn:hover{background:color-mix(in srgb,var(--ink) 84%,var(--bg))}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line3)}
+.btn.ghost:hover{border-color:var(--ink)}
+.btn.danger{background:transparent;color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,var(--bg))}
+.btn.danger:hover{border-color:var(--danger)}
+.btn.dangerf{background:#d93a2b;border-color:#d93a2b;color:#fff}
+.btn.dangerf:hover{background:#b52a1d;border-color:#b52a1d}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn svg{width:18px;height:18px}
 dialog{border:0;padding:0;background:var(--panel);color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
-dialog::backdrop{background:rgba(0,0,0,.78)}
+dialog::backdrop{background:rgba(0,0,0,.72)}
 dialog.drawer{margin:0 0 0 auto;height:100dvh;max-height:100dvh;width:min(640px,100vw);display:none;flex-direction:column;overflow:hidden}
 dialog.drawer[open]{display:flex}
 dialog.drawer form{display:flex;flex-direction:column;height:100%;margin:0}
@@ -175,35 +198,82 @@ dialog.drawer form{display:flex;flex-direction:column;height:100%;margin:0}
 .dbd{flex:1;overflow-y:auto;padding:20px 22px 28px;display:grid;gap:18px;align-content:start}
 .df{display:flex;flex-wrap:wrap;gap:8px;padding:12px 22px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
 .df .sp{flex:1}
-.f{display:grid;gap:6px;font-size:14px;color:#bdbdbd}
+.f{display:grid;gap:6px;font-size:14px;color:var(--soft)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
-input[type=text],input[type=url],input[type=email],input[type=tel],textarea,select{width:100%;min-height:46px;padding:10px 12px;font-size:16px;background:#000;border:1px solid #3a3a3a;color:var(--ink);border-radius:6px}
-input:focus,textarea:focus,select:focus{border-color:#fff;outline:none}
+input[type=text],input[type=url],input[type=email],input[type=tel],textarea,select{width:100%;min-height:46px;padding:10px 12px;font-size:16px;background:var(--bg);border:1px solid var(--line2);color:var(--ink);border-radius:6px}
+input:focus,textarea:focus,select:focus{border-color:var(--ink);outline:none}
 textarea{min-height:130px;resize:vertical;line-height:1.55}
 .chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
 .chk input{width:20px;height:20px;accent-color:var(--acc)}
 fieldset{border:0;padding:0;margin:0;display:grid;gap:10px}
-legend{padding:0;margin-bottom:10px;font-size:14px;color:#bdbdbd}
-.drop{display:grid;place-items:center;gap:4px;padding:22px 16px;border:1px dashed #555;border-radius:8px;text-align:center;cursor:pointer;color:#ddd}
+legend{padding:0;margin-bottom:10px;font-size:14px;color:var(--soft)}
+.drop{display:grid;place-items:center;gap:4px;padding:22px 16px;border:1px dashed var(--line3);border-radius:8px;text-align:center;cursor:pointer;color:var(--soft)}
 .drop small{color:var(--mute);font-size:13px}
-.drop.over,.drop:hover{border-color:#fff;background:#151515}
+.drop.over,.drop:hover{border-color:var(--ink);background:var(--sur2)}
 .drop svg{width:28px;height:28px}
 .mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(134px,1fr));gap:8px}
-.mi{position:relative;aspect-ratio:1;background:#151515;overflow:hidden;border-radius:4px;outline:2px solid transparent}
+.mi{position:relative;aspect-ratio:1;background:var(--sur2);overflow:hidden;border-radius:4px;outline:2px solid transparent}
 .mi.cv{outline-color:var(--acc)}
 .mi img,.mi video{width:100%;height:100%;object-fit:cover}
-.mi .bdg{position:absolute;top:6px;left:6px;padding:1px 8px;border-radius:999px;background:var(--acc);color:#fff;font-size:12px}
-.mi .ctl{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;background:rgba(0,0,0,.78)}
+.mi .bdg{position:absolute;top:6px;left:6px;padding:1px 8px;border-radius:999px;background:var(--acc);color:var(--acc-ink);font-size:12px}
+.mi .ctl{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;background:rgba(0,0,0,.78);color:#fff}
 .mi .ctl button{width:44px;height:40px;border:0;background:none;display:grid;place-items:center}
 .mi .ctl button:hover{color:var(--acc)}
 .mi .ctl svg{width:17px;height:17px}
-.mi .st{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.65);font-size:13px;text-align:center;padding:8px}
+.mi .st{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.65);color:#fff;font-size:13px;text-align:center;padding:8px}
 .lrow{display:grid;grid-template-columns:52px minmax(0,1fr) 44px;gap:10px;align-items:center}
 .lrow .in{display:grid;gap:6px}
-.lrow .qm{width:52px;height:52px;background:#1a1a1a;display:grid;place-items:center;color:#555;font-size:11px}
+.lrow .qm{width:52px;height:52px;background:var(--sur2);display:grid;place-items:center;color:var(--mute);font-size:11px}
 .lrow .qm svg{width:100%;height:100%}
 .hint{margin:0;color:var(--mute);font-size:13px}
-.err{color:#ff8a70;font-size:14px;margin:0}
+.err{color:var(--danger);font-size:14px;margin:0}
+
+/* formatting toolbar + rich editor */
+.rtb{display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:4px;background:var(--sur2);border:1px solid var(--line2);border-bottom:0;border-radius:6px 6px 0 0;color:var(--ink)}
+.rtb button{min-width:40px;height:40px;padding:0 8px;border:0;border-radius:5px;background:none;display:inline-grid;place-items:center;font-size:16px;line-height:1}
+.rtb button:hover{background:var(--line)}
+.rtb button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.rtb button svg{width:18px;height:18px}
+.rtb .sep{width:1px;height:24px;margin:0 4px;background:var(--line2)}
+.rtb .tacc{color:var(--acc);font-weight:800;border-bottom:3px solid var(--acc);padding:0 2px 1px}
+.rtb button[aria-pressed=true] .tacc{color:inherit}
+.rtb .hh{font-weight:800;font-family:var(--hf)}
+.rtb .lnk{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 100%;padding:4px 2px 2px}
+.rtb .lnk input{flex:1 1 180px;min-height:40px;padding:6px 10px;font-size:15px}
+.rtb .lnk button{padding:0 12px;font-size:14px;border:1px solid var(--line2)}
+.rtin{min-height:170px;max-height:52vh;overflow:auto;padding:12px 14px;background:var(--bg);border:1px solid var(--line2);border-radius:0 0 6px 6px;font-size:16px;line-height:1.65;color:var(--ink);cursor:text}
+.rtin:focus{outline:none;border-color:var(--ink)}
+.rtin:empty::before{content:attr(data-ph);color:var(--mute)}
+#ftb{position:fixed;z-index:45;max-width:calc(100vw - 16px);border-bottom:1px solid var(--line2);border-radius:8px;background:var(--panel);box-shadow:0 12px 32px rgba(0,0,0,.35)}
+
+/* theme drawer */
+#thd{width:min(440px,100vw)}
+#thd::backdrop{background:rgba(0,0,0,.12)}
+.sws{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sw{display:grid;gap:6px;padding:0;border:0;background:none;text-align:left;font-size:13px;color:var(--soft)}
+.sw .swc{display:flex;align-items:flex-end;justify-content:space-between;height:62px;padding:8px 10px;border-radius:6px;outline:1px solid var(--line2);font-weight:800;font-size:20px;line-height:1}
+.sw .swc i{width:14px;height:14px;border-radius:50%}
+.sw[aria-pressed=true] .swc{outline:2px solid var(--ink);outline-offset:2px}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cpick{display:grid;gap:6px;font-size:13px;color:var(--soft)}
+.cpick input{width:100%;height:44px;padding:2px;border:1px solid var(--line2);border-radius:6px;background:var(--bg);cursor:pointer}
+.warn{margin:0;padding:8px 12px;border-left:2px solid var(--danger);background:var(--sur);color:var(--soft);font-size:13px}
+.opts{display:grid;gap:6px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:8px 14px;border:1px solid var(--line2);border-radius:8px;background:none;text-align:left}
+.opt b{font-size:20px;font-weight:700;line-height:1.35}
+.opt small{color:var(--mute);font-size:12px;text-align:right}
+.opt[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.seg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--line2);border-radius:10px}
+.seg button{flex:1 1 auto;min-height:40px;padding:0 12px;border:0;border-radius:7px;background:none;font-size:14px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:600px){#thd{margin:auto 0 0;width:100vw;height:64dvh;max-height:64dvh}}
+
+/* confirm */
+#cf{width:min(440px,calc(100vw - 24px))}
+.cfb{padding:24px;display:grid;gap:10px}
+.cfb h2{margin:0;font-size:22px}
+.cfb p{margin:0 0 10px;color:var(--soft)}
+.cfb .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 
 /* QR dialog */
 .qrb{padding:22px;display:grid;gap:16px}
@@ -214,22 +284,22 @@ legend{padding:0;margin-bottom:10px;font-size:14px;color:#bdbdbd}
 .qrerr{display:grid;place-items:center;height:100%;color:#000;font-size:14px;padding:12px;text-align:center}
 
 /* admin bar + toast */
-#adminbar{position:fixed;z-index:30;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:2px;padding:5px;background:#fff;color:#000;border-radius:999px;box-shadow:0 10px 40px rgba(0,0,0,.6);max-width:calc(100vw - 20px);overflow-x:auto}
-#adminbar button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:none;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-#adminbar button:hover{background:#ececec}
-#adminbar .pri{background:#000;color:#fff}
-#adminbar .pri:hover{background:var(--acc)}
+#adminbar{position:fixed;z-index:30;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:2px;padding:5px;background:var(--ink);color:var(--bg);border-radius:var(--r);box-shadow:0 10px 40px rgba(0,0,0,.45);max-width:calc(100vw - 20px);overflow-x:auto}
+#adminbar button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:var(--r);background:none;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#adminbar button:hover{background:color-mix(in srgb,var(--bg) 12%,var(--ink))}
+#adminbar .pri{background:var(--bg);color:var(--ink)}
+#adminbar .pri:hover{background:var(--acc);color:var(--acc-ink)}
 #adminbar svg{width:18px;height:18px}
-#toast{position:fixed;z-index:60;left:50%;top:76px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px);padding:12px 18px;background:#fff;color:#000;border-radius:10px;font-size:15px;box-shadow:0 8px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s}
+#toast{position:fixed;z-index:60;left:50%;top:76px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px);padding:12px 18px;background:var(--ink);color:var(--bg);border-radius:10px;font-size:15px;box-shadow:0 8px 30px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s}
 #toast.on{opacity:1}
 #toast.on.act{pointer-events:auto}
-#toast button{flex:none;min-height:44px;margin:-10px 0;padding:0 4px;border:0;background:none;color:#000;font-weight:700;text-decoration:underline}
-body.editing [data-ie][contenteditable]{outline:1px dashed rgba(255,255,255,.42);outline-offset:4px;border-radius:2px;cursor:text}
+#toast button{flex:none;min-height:44px;margin:-10px 0;padding:0 4px;border:0;background:none;color:inherit;font-weight:700;text-decoration:underline}
+body.editing [data-ie][contenteditable]{outline:1px dashed color-mix(in srgb,var(--ink) 42%,transparent);outline-offset:4px;border-radius:2px;cursor:text}
 body.editing [data-ie][contenteditable]:hover{outline-color:var(--acc)}
 body.editing [data-ie][contenteditable]:focus{outline:2px solid var(--acc);outline-offset:4px}
 body.editing .top nav [data-ie][contenteditable]{outline-offset:-6px}
-body.editing [data-ph]:empty::before{content:attr(data-ph);color:#6b6b6b}
-@media(max-width:520px){.top nav a{font-size:14px;padding:0 6px}#editBtn{width:44px;padding:0;justify-content:center}#editBtn span{display:none}.cap .view{display:none}.tile .c{display:none}}
+body.editing [data-ph]:empty::before{content:attr(data-ph);color:var(--mute)}
+@media(max-width:520px){.top nav a{font-size:14px;padding:0 6px}#editBtn{width:44px;padding:0;justify-content:center}#editBtn span{display:none}.cap .view{display:none}.tile .c{display:none}.dtop .btn{padding:0 12px}.dtop .btn .tx{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -265,7 +335,7 @@ body.editing [data-ph]:empty::before{content:attr(data-ph);color:#6b6b6b}
   <section id="about" class="about wrap" aria-label="เกี่ยวกับ">
     <h2 class="big" id="aTag" data-ie="s:tagline" data-ph="เพิ่มข้อความหลัก…"></h2>
     <div class="cols">
-      <p class="txt" id="aText" data-ie="s:about" data-ml data-ph="เพิ่มข้อความแนะนำตัว…"></p>
+      <div class="txt rt" id="aText" data-ie="s:about" data-rt data-ph="เพิ่มข้อความแนะนำตัว…"></div>
       <div class="ct" id="contact"></div>
     </div>
   </section>
@@ -282,6 +352,7 @@ body.editing [data-ph]:empty::before{content:attr(data-ph);color:#6b6b6b}
 <div id="adminbar" hidden>
   <button type="button" class="pri" id="abAdd"></button>
   <button type="button" id="abTxt">ข้อความในเว็บ</button>
+  <button type="button" id="abTheme">ธีมเว็บ</button>
   <button type="button" id="abSet">ตั้งค่าเว็บไซต์</button>
   <button type="button" id="abQr"></button>
   <button type="button" id="abDone">เสร็จสิ้น</button>
@@ -302,7 +373,7 @@ body.editing [data-ph]:empty::before{content:attr(data-ph);color:#6b6b6b}
         <label class="f">ลูกค้า / โปรเจกต์<input id="fClient" type="text" maxlength="80" autocomplete="off"></label>
         <label class="f">บทบาทของคุณ<input id="fRole" type="text" maxlength="80" placeholder="เช่น ผู้กำกับ, ช่างภาพ" autocomplete="off"></label>
       </div>
-      <label class="f">รายละเอียด<textarea id="fDesc" maxlength="4000"></textarea></label>
+      <div class="f"><span id="fDescL">รายละเอียด</span><div class="rte"><div class="rtb" role="toolbar" aria-label="จัดรูปแบบรายละเอียด" data-ed="fDesc"></div><div class="rtin rt" id="fDesc" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="fDescL" data-ph="เล่าที่มา แนวคิด หรือเครดิตของผลงาน…"></div></div></div>
       <label class="chk"><input id="fFeat" type="checkbox"> แสดงเป็นไฮไลต์ในภาพใหญ่หน้าแรก</label>
       <fieldset>
         <legend>รูปภาพและวิดีโอ</legend>
@@ -335,7 +406,7 @@ body.editing [data-ph]:empty::before{content:attr(data-ph);color:#6b6b6b}
     <div class="dbd">
       <label class="f">ชื่อเว็บไซต์ / ชื่อของคุณ (โลโก้)<input id="sName" type="text" maxlength="40" autocomplete="off"></label>
       <label class="f">ข้อความหลักในส่วน About<input id="sTag" type="text" maxlength="160" autocomplete="off"></label>
-      <label class="f">แนะนำตัว<textarea id="sAbout" maxlength="3000"></textarea></label>
+      <div class="f"><span id="sAboutL">แนะนำตัว</span><div class="rte"><div class="rtb" role="toolbar" aria-label="จัดรูปแบบข้อความแนะนำตัว" data-ed="sAbout"></div><div class="rtin rt" id="sAbout" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="sAboutL" data-ph="เล่าว่าคุณเป็นใคร ทำงานแบบไหน…"></div></div></div>
       <div class="two">
         <label class="f">อีเมล<input id="sEmail" type="email" maxlength="120" autocomplete="off"></label>
         <label class="f">เบอร์โทร<input id="sPhone" type="tel" maxlength="40" autocomplete="off"></label>
@@ -346,14 +417,6 @@ body.editing [data-ph]:empty::before{content:attr(data-ph);color:#6b6b6b}
         <div><button type="button" class="btn ghost" id="sAddLink"></button></div>
       </fieldset>
       <label class="f">ลิงก์ของเว็บไซต์นี้ (ใช้ทำ QR ของเว็บและของแต่ละผลงาน)<input id="sSite" type="url" maxlength="300" placeholder="https://claude.ai/..." autocomplete="off"></label>
-      <label class="f">สัดส่วนภาพในกริด
-        <select id="sRatio">
-          <option value="4/5">โปสเตอร์ 4:5</option>
-          <option value="2/3">โปสเตอร์สูง 2:3</option>
-          <option value="1/1">สี่เหลี่ยมจัตุรัส 1:1</option>
-          <option value="16/9">แนวนอน 16:9</option>
-        </select>
-      </label>
     </div>
     <div class="df"><span class="sp"></span><button type="button" class="btn ghost" data-close>ยกเลิก</button><button type="submit" class="btn" id="sdSave">บันทึก</button></div>
   </form>
@@ -369,6 +432,41 @@ body.editing [data-ph]:empty::before{content:attr(data-ph);color:#6b6b6b}
     </div>
     <div class="df"><button type="button" class="btn ghost" id="tdReset">คืนค่าเดิมทั้งหมด</button><span class="sp"></span><button type="button" class="btn ghost" data-close>ยกเลิก</button><button type="submit" class="btn" id="tdSave">บันทึก</button></div>
   </form>
+</dialog>
+
+<!-- theme -->
+<dialog id="thd" class="drawer" aria-labelledby="thH">
+  <form id="thForm" novalidate>
+    <div class="dh"><h2 id="thH">ธีมเว็บ</h2><button type="button" class="ib" data-close aria-label="ปิด"></button></div>
+    <div class="dbd">
+      <p class="hint">เลือกแล้วหน้าเว็บด้านหลังจะเปลี่ยนให้ดูทันที กด "บันทึก" เพื่อใช้จริง</p>
+      <fieldset><legend>ชุดสี</legend><div class="sws" id="thPresets"></div></fieldset>
+      <fieldset><legend>ปรับสีเอง</legend>
+        <div class="cols3">
+          <label class="cpick">พื้นหลัง<input type="color" id="thBg"></label>
+          <label class="cpick">ตัวอักษร<input type="color" id="thInk"></label>
+          <label class="cpick">สีเน้น<input type="color" id="thAcc"></label>
+        </div>
+        <p class="warn" id="thWarn" hidden></p>
+      </fieldset>
+      <fieldset><legend>ฟอนต์หัวข้อ</legend><div class="opts" id="thHf"></div></fieldset>
+      <fieldset><legend>ฟอนต์เนื้อหา</legend><div class="opts" id="thBf"></div></fieldset>
+      <fieldset><legend>ขนาดหัวข้อ</legend><div class="seg" data-k="hs"><button type="button" data-v="s">เล็ก</button><button type="button" data-v="m">กลาง</button><button type="button" data-v="l">ใหญ่</button></div></fieldset>
+      <fieldset><legend>ชื่อเว็บภาษาอังกฤษ (โลโก้)</legend><div class="seg" data-k="up"><button type="button" data-v="1">ตัวพิมพ์ใหญ่ทั้งหมด</button><button type="button" data-v="0">ตามที่พิมพ์</button></div></fieldset>
+      <fieldset><legend>ทรงปุ่ม</legend><div class="seg" data-k="r"><button type="button" data-v="pill">โค้งมน</button><button type="button" data-v="soft">มุมมนเล็กน้อย</button><button type="button" data-v="square">เหลี่ยม</button></div></fieldset>
+      <fieldset><legend>สัดส่วนภาพในกริดผลงาน</legend><div class="seg" data-k="ratio"><button type="button" data-v="4/5">4:5</button><button type="button" data-v="2/3">2:3</button><button type="button" data-v="1/1">1:1</button><button type="button" data-v="16/9">16:9</button></div></fieldset>
+    </div>
+    <div class="df"><button type="button" class="btn ghost" id="thReset">ค่าเริ่มต้น</button><span class="sp"></span><button type="button" class="btn ghost" data-close>ยกเลิก</button><button type="submit" class="btn" id="thSave">บันทึก</button></div>
+  </form>
+</dialog>
+
+<!-- confirm delete -->
+<dialog id="cf" aria-labelledby="cfH">
+  <div class="cfb">
+    <h2 id="cfH">ลบผลงานนี้?</h2>
+    <p id="cfP"></p>
+    <div class="row"><button type="button" class="btn ghost" data-close>ยกเลิก</button><button type="button" class="btn dangerf" id="cfOk">ลบผลงาน</button></div>
+  </div>
 </dialog>
 
 <!-- QR -->
@@ -388,6 +486,7 @@ body.editing [data-ph]:empty::before{content:attr(data-ph);color:#6b6b6b}
   </div>
 </dialog>
 
+<div id="ftb" class="rtb" role="toolbar" aria-label="จัดรูปแบบข้อความ" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
@@ -417,7 +516,15 @@ const I = {
   del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>',
   qr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3M14 21h2M21 14v2"/></svg>',
   up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>',
-  ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>'
+  ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>',
+  ul: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg>',
+  ol: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10"/><path stroke-width="1.4" d="M4 4.5h1.4V9M3.4 9h3.2M3.5 14c.3-.5.8-.8 1.4-.8.8 0 1.4.5 1.4 1.2 0 1.3-2.9 1.9-2.9 3.6h3"/></svg>',
+  quote: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 18v-4.5C5 9.6 6.6 7 10 6l.6 1.5C8.7 8.4 8 9.8 8 11.5h2.5V18zm8.5 0v-4.5c0-3.9 1.6-6.5 5-7.5l.6 1.5c-1.9.9-2.6 2.3-2.6 4h2.5V18z"/></svg>',
+  aL: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg>',
+  aC: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg>',
+  aR: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg>',
+  link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+  clr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 5h12M12 5l-3 14M4 4l16 16"/></svg>'
 };
 
 /* ---------- sample layout (shown only while the database has no works; never saved) ---------- */
@@ -481,11 +588,12 @@ const T = k => String(S.texts[k] ?? '').trim() || TD[k]?.[0] || '';
 const footDef = () => '© ' + new Date().getFullYear() + ' ' + (st().name || '');
 
 /* ---------- state ---------- */
-const S = {works: [], settings: {}, texts: {}, loaded: false, filter: '*', edit: false, can: false, db: null, assets: null, dl: null, cur: null, mi: 0, slide: 0, draft: null, sdraft: null, restore: null};
+const S = {works: [], settings: {}, texts: {}, theme: {}, hidden: [], loaded: false, filter: '*', edit: false, can: false, db: null, assets: null, dl: null, cur: null, mi: 0, slide: 0, draft: null, sdraft: null, restore: null};
 const DEF = {name: 'Portfolio', tagline: '', about: '', email: '', phone: '', links: [], siteUrl: '', ratio: '4/5'};
 const sample = () => S.loaded && !S.nodb && !S.works.length;
-const st = () => ({...DEF, ...(sample() && !S.settingsSet ? SAMPLE_SET : {}), ...S.settings});
-const items = () => sample() ? SAMPLE : S.nodb ? [] : [...S.works].sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || String(b.created || '').localeCompare(String(a.created || '')));
+const smpList = () => SAMPLE.filter(w => !S.hidden.includes(w.id));
+const st = () => ({...DEF, ...(sample() && smpList().length && !S.settingsSet ? SAMPLE_SET : {}), ...S.settings});
+const items = () => sample() ? smpList() : S.nodb ? [] : [...S.works].sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || String(b.created || '').localeCompare(String(a.created || '')));
 const media = w => w.art != null ? w.frames.map(f => ({art: f})) : (w.media || []).filter(m => okId(m.id));
 const coverIdx = w => Math.max(0, media(w).findIndex(m => m.id && m.id === w.cover));
 const feat = () => { const all = items(), f = all.filter(w => w.featured); return (f.length ? f : all).slice(0, 6); };
@@ -541,7 +649,7 @@ function toast(msg, undo) {
 /* ---------- chrome: logo, about, contact, footer ---------- */
 function renderChrome() {
   const s = st();
-  document.documentElement.style.setProperty('--ar', /^(4\/5|2\/3|1\/1|16\/9)$/.test(s.ratio) ? s.ratio : '4/5');
+  applyTheme();
   const act = document.activeElement;
   for (const el of $$('[data-t]')) if (el !== act) el.textContent = T(el.dataset.t);
   for (const id of ['#logo', '#fLogo']) if ($(id) !== act) $(id).textContent = s.name || 'Portfolio';
@@ -551,7 +659,7 @@ function renderChrome() {
   const has = s.tagline || s.about || s.email || s.phone || links.length || okUrl(s.siteUrl);
   $('#about').hidden = !has && !S.edit;
   if ($('#aTag') !== act) $('#aTag').textContent = s.tagline || '';
-  if ($('#aText') !== act) $('#aText').textContent = s.about || '';
+  if ($('#aText') !== act) $('#aText').innerHTML = richHTML(blocksOf(s.aboutR, s.about));
   $('#aTag').hidden = !s.tagline && !S.edit;
   let h = `<h3 data-ie="t:contact_h">${esc(T('contact_h'))}</h3>`;
   if (s.email) h += `<a class="mail" href="mailto:${esc(s.email)}">${esc(s.email)}</a>`;
@@ -618,14 +726,18 @@ function renderGrid() {
   $('#cats').innerHTML = cats.map(c => `<option value="${esc(c)}">`).join('');
   const list = all.filter(w => S.filter === '*' || (w.category || '').trim() === S.filter);
   $('#count').textContent = list.length ? String(list.length) : '';
-  $('#note').innerHTML = S.nodb ? '<p class="note">เข้าสู่ระบบ Claude เพื่อดูผลงานในหน้านี้</p>' : S.wait ? `<p class="note">${S.wait}</p>` : sample() ? `<p class="note"><span>ตัวอย่างเลย์เอาต์ — ผลงานตัวอย่างเหล่านี้ไม่ได้ถูกบันทึก และจะหายไปทันทีเมื่อเพิ่มผลงานจริงชิ้นแรก</span>${S.can ? `<button type="button" class="btn" data-act="add">${I.plus}เพิ่มผลงานแรก</button>` : ''}</p>` : '';
-  const ed = S.edit && !sample();
-  $('#grid').innerHTML = (S.edit ? `<button type="button" class="addtile" data-act="add">${I.plus}เพิ่มผลงาน</button>` : '') + list.map(w => {
+  const addFirst = `<button type="button" class="btn" data-act="add">${I.plus}เพิ่มผลงานแรก</button>`;
+  $('#note').innerHTML = S.nodb ? '<p class="note">เข้าสู่ระบบ Claude เพื่อดูผลงานในหน้านี้</p>' : S.wait ? `<p class="note">${S.wait}</p>`
+    : sample() && all.length ? `<p class="note"><span>ตัวอย่างเลย์เอาต์ — ผลงานตัวอย่างเหล่านี้ไม่ได้ถูกบันทึก และจะหายไปทันทีเมื่อเพิ่มผลงานจริงชิ้นแรก</span>${S.can ? `<span class="nb"><button type="button" class="btn ghost" data-act="hideall">${I.del}ซ่อนตัวอย่างทั้งหมด</button>${addFirst}</span>` : ''}</p>`
+    : !all.length && S.can ? `<p class="note"><span>ยังไม่มีผลงาน — เพิ่มรูปหรือวิดีโอของผลงานชิ้นแรกได้เลย</span><span class="nb">${sample() && S.hidden.length ? '<button type="button" class="btn ghost" data-act="unhide">แสดงตัวอย่างอีกครั้ง</button>' : ''}${addFirst}</span></p>` : '';
+  const ed = S.edit && !sample(), sed = S.edit && sample();
+  const delB = w => `<button type="button" class="dl" data-act="del" data-id="${esc(w.id)}" aria-label="ลบ ${esc(w.title)}">${I.del}</button>`;
+  $('#grid').innerHTML = (S.edit ? `<button type="button" class="addtile" data-act="add">${I.plus}เพิ่มผลงาน</button>` : '') + (!all.length && !S.edit && !S.nodb && !S.wait ? `<p class="empty">${esc(T('hero_empty'))}</p>` : '') + list.map(w => {
     const ms = media(w), c = ms[coverIdx(w)], vids = ms.filter(m => m.type === 'video').length;
     return `<article class="tile" data-id="${esc(w.id)}"><a href="#work-${esc(w.id)}"><div class="m">${mEl(c, w, 'tile')}` +
       (c?.type === 'video' ? `<span class="tag">${I.play}${esc(T('tag_video'))}</span>` : ms.length > 1 ? `<span class="tag">${ms.length} ${esc(T(vids ? 'tag_items' : 'tag_images'))}</span>` : '') +
       `</div><div class="t"><h3>${esc(w.title || T('untitled'))}</h3><span class="k">${esc(w.year || '')}</span></div><div class="c">${esc(w.category || '')}</div></a>` +
-      (ed ? `<div class="tools"><button type="button" data-act="edit" data-id="${esc(w.id)}" aria-label="แก้ไข ${esc(w.title)}">${I.edit}</button><button type="button" data-act="mv" data-d="-1" data-id="${esc(w.id)}" aria-label="เลื่อนไปก่อนหน้า">${I.l}</button><button type="button" data-act="mv" data-d="1" data-id="${esc(w.id)}" aria-label="เลื่อนไปถัดไป">${I.r}</button></div>` : '') +
+      (ed ? `<div class="tools"><button type="button" data-act="edit" data-id="${esc(w.id)}" aria-label="แก้ไข ${esc(w.title)}">${I.edit}</button><button type="button" data-act="mv" data-d="-1" data-id="${esc(w.id)}" aria-label="เลื่อนไปก่อนหน้า">${I.l}</button><button type="button" data-act="mv" data-d="1" data-id="${esc(w.id)}" aria-label="เลื่อนไปถัดไป">${I.r}</button>${delB(w)}</div>` : sed ? `<div class="tools">${delB(w)}</div>` : '') +
       `</article>`;
   }).join('');
   for (const v of $$('#grid video')) {
@@ -653,14 +765,15 @@ function openDetail(id, keep) {
   const facts = [['d_year', 'year'], ['d_cat', 'category'], ['d_client', 'client'], ['d_role', 'role']].filter(([, f]) => ed || w[f]);
   const links = (w.links || []).filter(l => okUrl(l.url));
   const pageUrl = okUrl(s.siteUrl) && !sample() ? s.siteUrl.replace(/#.*$/, '') + '#work-' + w.id : '';
-  d.innerHTML = `<div class="dtop"><a class="logo" href="#work">${esc(s.name)}</a><span style="display:flex;gap:6px;align-items:center">` +
-    (S.edit && !sample() ? `<button type="button" class="btn ghost" data-act="edit" data-id="${esc(w.id)}">${I.edit}แก้ไข</button>` : '') +
+  d.innerHTML = `<div class="dtop"><a class="logo" href="#work">${esc(s.name)}</a><span class="acts">` +
+    (S.edit && !sample() ? `<button type="button" class="btn ghost" data-act="edit" data-id="${esc(w.id)}" aria-label="แก้ไขผลงาน">${I.edit}<span class="tx">แก้ไข</span></button>` : '') +
+    (S.edit ? `<button type="button" class="btn danger" data-act="del" data-id="${esc(w.id)}" aria-label="ลบผลงาน">${I.del}<span class="tx">ลบ</span></button>` : '') +
     `<a class="close" href="#work" id="dClose">${esc(T('d_close'))} ${I.x}</a></span></div>` +
     `<div class="stage" id="stage"></div>` +
     (ms.length > 1 ? `<div class="thumbs" id="thumbs">${ms.map((m, i) => `<button type="button" data-mi="${i}" aria-label="สื่อที่ ${i + 1}">${mEl(m, w, 'thumb')}${m.type === 'video' ? `<span class="tag">${I.play}</span>` : ''}</button>`).join('')}</div>` : '') +
     `<div class="dbody wrap"><div><p class="meta">${esc([w.category, w.year].filter(Boolean).join(' · '))}</p><h1 id="dTitle"${wk('title')}>${esc(w.title || T('untitled'))}</h1>` +
     (facts.length ? `<dl class="facts">${facts.map(([k, f]) => `<dt data-ie="t:${k}">${esc(T(k))}</dt><dd${wk(f)} data-ph="เพิ่ม…">${esc(w[f] || '')}</dd>`).join('')}</dl>` : '') + `</div>` +
-    `<div>${w.desc || ed ? `<p class="desc"${wk('desc')} data-ml data-ph="เพิ่มรายละเอียดผลงาน…">${esc(w.desc || '')}</p>` : ''}` +
+    `<div>${w.desc || ed ? `<div class="desc rt"${wk('desc')} data-rt data-ph="เพิ่มรายละเอียดผลงาน…">${richHTML(blocksOf(w.descR, w.desc))}</div>` : ''}` +
     (links.length ? `<h3 data-ie="t:d_links">${esc(T('d_links'))}</h3><ul class="links">${links.map((l, i) => linkRow(l, 'l' + i)).join('')}</ul>` : '') +
     (pageUrl ? `<div class="pageqr"><button type="button" class="btn ghost" data-qr="${esc(pageUrl)}" data-lbl="${esc(w.title)}">${I.qr}${esc(T('d_qr'))}</button></div>` : '') +
     `</div></div>` +
@@ -741,7 +854,8 @@ for (const d of $$('dialog')) {
   d.addEventListener('cancel', e => { e.preventDefault(); closeDlg(d); });
 }
 function closeDlg(d) {
-  if (d.id === 'ed') cancelEdit(); else if (d.id === 'sd') { S.sdraft = null; d.close(); } else if (d.id === 'td') { S.tdraft = null; d.close(); } else d.close();
+  if (d.id === 'ed') cancelEdit(); else if (d.id === 'sd') { S.sdraft = null; d.close(); } else if (d.id === 'td') { S.tdraft = null; d.close(); }
+  else if (d.id === 'thd') { S.thdraft = null; d.close(); applyTheme(); } else { if (d.id === 'cf') S.cfId = null; d.close(); }
 }
 for (const b of $$('[data-close].ib')) b.innerHTML = I.x;
 
@@ -753,6 +867,9 @@ document.addEventListener('click', e => {
   if (a.dataset.act === 'add') openEdit(null);
   else if (a.dataset.act === 'edit') openEdit(a.dataset.id);
   else if (a.dataset.act === 'mv') move(a.dataset.id, +a.dataset.d);
+  else if (a.dataset.act === 'del') askDel(a.dataset.id);
+  else if (a.dataset.act === 'hideall') hideSamples(SAMPLE.map(w => w.id));
+  else if (a.dataset.act === 'unhide') hideSamples(null);
 });
 
 /* ---------- edit mode ---------- */
@@ -775,6 +892,7 @@ $('#abDone').onclick = () => setEdit(false);
 $('#abAdd').onclick = () => openEdit(null);
 $('#abSet').onclick = () => openSettings();
 $('#abTxt').onclick = () => openTexts();
+$('#abTheme').onclick = () => openTheme();
 $('#abQr').onclick = () => openQr('', '', true);
 
 async function move(id, dir) {
@@ -791,22 +909,23 @@ async function move(id, dir) {
 const dbMsg = e => e?.code === 'quota_exceeded' ? 'พื้นที่ฐานข้อมูลเต็ม ลบผลงานบางชิ้นก่อน' : e?.code === 'invalid_argument' ? 'คุณไม่มีสิทธิ์แก้ไขเว็บนี้' : 'บันทึกไม่สำเร็จ ลองอีกครั้ง';
 
 /* ---------- edit work form ---------- */
-const F = {fTitle: 'title', fYear: 'year', fCat: 'category', fClient: 'client', fRole: 'role', fDesc: 'desc'};
+const F = {fTitle: 'title', fYear: 'year', fCat: 'category', fClient: 'client', fRole: 'role'};
 function openEdit(id, restored) {
   if (!S.can) return;
   const w = id ? S.works.find(x => x.id === id) : null;
   if (id && !w && !restored) return;
   S.draft = restored || {
     id: w?.id || null, title: w?.title || '', year: w?.year || String(new Date().getFullYear()), category: w?.category || '', client: w?.client || '',
-    role: w?.role || '', desc: w?.desc || '', featured: !!w?.featured, media: (w?.media || []).filter(m => okId(m.id)).map(m => ({id: m.id, type: m.type})),
+    role: w?.role || '', desc: w?.desc || '', descR: Array.isArray(w?.descR) ? w.descR : [], featured: !!w?.featured, media: (w?.media || []).filter(m => okId(m.id)).map(m => ({id: m.id, type: m.type})),
     cover: w?.cover || '', links: (w?.links || []).map(l => ({label: l.label || '', url: l.url || ''})), order: w?.order, created: w?.created, nw: [], rmv: []
   };
   if (!S.draft.links.length) S.draft.links.push({label: '', url: ''});
   const d = S.draft;
   for (const [k, f] of Object.entries(F)) $('#' + k).value = d[f] || '';
+  $('#fDesc').innerHTML = richHTML(blocksOf(d.descR, d.desc));
   $('#fFeat').checked = !!d.featured;
   $('#edH').textContent = d.id ? 'แก้ไขผลงาน' : 'เพิ่มผลงาน';
-  $('#edDel').hidden = !d.id; disarm();
+  $('#edDel').hidden = !d.id;
   $('#fErr').hidden = true;
   renderMedia(); renderLinks('#llist', d.links);
   openDlg('#ed');
@@ -816,6 +935,7 @@ $('#edForm').addEventListener('input', e => {
   const d = S.draft; if (!d) return;
   const t = e.target;
   if (F[t.id]) d[F[t.id]] = t.value;
+  else if (t.id === 'fDesc') { d.descR = toBlocks(t, 4000); d.desc = blocksText(d.descR); }
   else if (t.id === 'fFeat') d.featured = t.checked;
   else if (t.dataset.li != null) linkInput(t, d.links);
 });
@@ -921,9 +1041,9 @@ $('#edForm').addEventListener('submit', async e => {
   if (bad) { toast(`ลิงก์ "${bad.url.slice(0, 40)}" ต้องขึ้นต้นด้วย https://`); return; }
   const md = d.media.filter(m => okId(m.id)).map(m => ({id: m.id, type: m.type}));
   const orders = S.works.map(w => w.order ?? 0);
-  const id = d.id || newId(), now = new Date().toISOString();
+  const id = d.id || newId(), now = new Date().toISOString(), descR = toBlocks($('#fDesc'), 4000);
   const doc = {
-    title: d.title.trim(), year: d.year.trim(), category: d.category.trim(), client: d.client.trim(), role: d.role.trim(), desc: d.desc.trim(),
+    title: d.title.trim(), year: d.year.trim(), category: d.category.trim(), client: d.client.trim(), role: d.role.trim(), desc: blocksText(descR).slice(0, 4000), descR,
     featured: !!d.featured, media: md, cover: md.some(m => m.id === d.cover) ? d.cover : (md[0]?.id || ''), links,
     order: d.order ?? (orders.length ? Math.min(...orders) - 10 : 0), created: d.created || now, updated: now
   };
@@ -941,39 +1061,26 @@ function cancelEdit() {
   const d = S.draft; S.draft = null; $('#ed').close();
   if (d) for (const a of d.nw) S.assets?.delete(a).catch(() => {});
 }
-let armT;
-function disarm() { const b = $('#edDel'); b.classList.remove('arm'); b.textContent = 'ลบผลงาน'; clearTimeout(armT); }
-$('#edDel').onclick = async () => {
-  const b = $('#edDel'), d = S.draft; if (!d?.id) return;
-  if (!b.classList.contains('arm')) { b.classList.add('arm'); b.textContent = 'กดอีกครั้งเพื่อยืนยันการลบ'; armT = setTimeout(disarm, 4000); return; }
-  disarm(); b.disabled = true;
-  try {
-    const w = S.works.find(x => x.id === d.id);
-    await S.db.collection('works').doc(d.id).delete();
-    const ids = new Set([...(w?.media || []).map(m => m.id), ...d.nw, ...d.rmv]);
-    S.draft = null; $('#ed').close(); toast('ลบผลงานแล้ว');
-    if (S.cur === d.id) location.hash = 'work';
-    for (const a of ids) if (okId(a)) await S.assets?.delete(a).catch(() => {});
-  } catch (e) { toast(dbMsg(e)); }
-  b.disabled = false;
-};
+$('#edDel').onclick = () => { if (S.draft?.id) askDel(S.draft.id); };
 
 /* ---------- settings form ---------- */
-const SF = {sName: 'name', sTag: 'tagline', sAbout: 'about', sEmail: 'email', sPhone: 'phone', sSite: 'siteUrl', sRatio: 'ratio'};
+const SF = {sName: 'name', sTag: 'tagline', sEmail: 'email', sPhone: 'phone', sSite: 'siteUrl'};
 function openSettings(restored) {
   if (!S.can) return;
   const s = {...DEF, ...S.settings};
   S.sdraft = restored || {...s, links: (s.links || []).map(l => ({label: l.label || '', url: l.url || ''}))};
   if (!S.sdraft.links.length) S.sdraft.links.push({label: '', url: ''});
-  for (const [k, f] of Object.entries(SF)) $('#' + k).value = S.sdraft[f] || (f === 'ratio' ? '4/5' : '');
+  for (const [k, f] of Object.entries(SF)) $('#' + k).value = S.sdraft[f] || '';
+  $('#sAbout').innerHTML = richHTML(blocksOf(S.sdraft.aboutR, S.sdraft.about));
   renderLinks('#slist', S.sdraft.links);
   openDlg('#sd');
 }
 $('#sdForm').addEventListener('input', e => {
   const d = S.sdraft; if (!d) return; const t = e.target;
-  if (SF[t.id]) d[SF[t.id]] = t.value; else if (t.dataset.li != null) linkInput(t, d.links);
+  if (SF[t.id]) d[SF[t.id]] = t.value;
+  else if (t.id === 'sAbout') { d.aboutR = toBlocks(t, 3000); d.about = blocksText(d.aboutR); }
+  else if (t.dataset.li != null) linkInput(t, d.links);
 });
-$('#sdForm').addEventListener('change', e => { if (e.target.id === 'sRatio' && S.sdraft) S.sdraft.ratio = e.target.value; });
 $('#slist').addEventListener('click', e => { const b = e.target.closest('[data-rl]'); if (b && S.sdraft) { S.sdraft.links.splice(+b.dataset.rl, 1); renderLinks('#slist', S.sdraft.links); } });
 $('#sAddLink').onclick = () => { if (!S.sdraft) return; S.sdraft.links.push({label: '', url: ''}); renderLinks('#slist', S.sdraft.links); $(`#slist-l${S.sdraft.links.length - 1}`).focus(); };
 $('#sdForm').addEventListener('submit', async e => {
@@ -983,7 +1090,8 @@ $('#sdForm').addEventListener('submit', async e => {
   const bad = links.find(l => !okUrl(l.url));
   if (bad) { toast(`ลิงก์ "${bad.url.slice(0, 40)}" ต้องขึ้นต้นด้วย https://`); return; }
   if (d.siteUrl.trim() && !okUrl(d.siteUrl.trim())) { toast('ลิงก์เว็บไซต์ต้องขึ้นต้นด้วย https://'); return; }
-  const doc = {name: d.name.trim().slice(0, 40), tagline: d.tagline.trim(), about: d.about.trim(), email: d.email.trim(), phone: d.phone.trim(), links, siteUrl: d.siteUrl.trim(), ratio: d.ratio || '4/5'};
+  const aboutR = toBlocks($('#sAbout'), 3000);
+  const doc = {name: d.name.trim().slice(0, 40), tagline: d.tagline.trim(), about: blocksText(aboutR).slice(0, 3000), aboutR, email: d.email.trim(), phone: d.phone.trim(), links, siteUrl: d.siteUrl.trim(), ratio: d.ratio || '4/5'};
   const btn = $('#sdSave'); btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
   try { await S.db.doc('site/settings').set(doc); S.sdraft = null; $('#sd').close(); toast('บันทึกการตั้งค่าแล้ว'); }
   catch (err) { toast(dbMsg(err)); }
@@ -997,7 +1105,7 @@ function armInline() {
   const smp = sample();
   for (const el of $$('[data-ie]')) {
     const on = S.edit && S.can && !(smp && el.dataset.ie.startsWith('w:'));
-    if (on && !el.isContentEditable) { el.contentEditable = PT; el.spellcheck = false; }
+    if (on && !el.isContentEditable) { el.contentEditable = el.hasAttribute('data-rt') ? 'true' : PT; el.spellcheck = false; }
     else if (!on && el.hasAttribute('contenteditable')) el.removeAttribute('contenteditable');
   }
 }
@@ -1016,14 +1124,15 @@ async function saveDoc(path, exists, base, patch) {
   const ref = S.db.doc(path);
   if (exists) await ref.update(patch); else await ref.set({...base, ...patch});
 }
-function inlineSave(key, v, prev) {
+// patch: the fields to write; prev: the fields to put back on undo (null when this save is itself the undo)
+function inlineSave(key, patch, prev) {
   if (!S.db) return;
-  const [k, a, f] = key.split(':');
+  const [k, a] = key.split(':');
   wq = wq.then(async () => {
     try {
-      if (k === 't') { await saveDoc('site/texts', S.textsExists, S.texts, {[a]: v}); S.texts = {...S.texts, [a]: v}; S.textsExists = true; }
-      else if (k === 's') { await saveDoc('site/settings', S.settingsSet, {...DEF, ...S.settings}, {[a]: v}); S.settings = {...S.settings, [a]: v}; S.settingsSet = true; }
-      else { await S.db.collection('works').doc(a).update({[f]: v, updated: new Date().toISOString()}); const w = S.works.find(x => x.id === a); if (w) w[f] = v; }
+      if (k === 't') { await saveDoc('site/texts', S.textsExists, S.texts, patch); S.texts = {...S.texts, ...patch}; S.textsExists = true; }
+      else if (k === 's') { await saveDoc('site/settings', S.settingsSet, {...DEF, ...S.settings}, patch); S.settings = {...S.settings, ...patch}; S.settingsSet = true; }
+      else { await S.db.collection('works').doc(a).update({...patch, updated: new Date().toISOString()}); const w = S.works.find(x => x.id === a); if (w) Object.assign(w, patch); }
       toast(prev === null ? 'เลิกทำแล้ว' : 'บันทึกแล้ว', prev === null ? null : () => inlineSave(key, prev, null));
       heroSig = ''; render();
     } catch (e) { toast(dbMsg(e)); heroSig = ''; render(); }
@@ -1034,29 +1143,486 @@ document.addEventListener('click', e => {
   if (el && el.isContentEditable && el.closest('a')) e.preventDefault();   // edit, don't follow the link
 }, true);
 document.addEventListener('focusin', e => {
+  if (e.target.matches?.('.rtin')) { rtPrep(); return; }
   const el = e.target.closest?.('[data-ie]');
-  if (el && el.isContentEditable) S.inl = {el, key: el.dataset.ie, orig: rd(el), skip: false};
+  if (!el || !el.isContentEditable || S.inl?.el === el) return;
+  const rt = el.hasAttribute('data-rt');
+  S.inl = {el, key: el.dataset.ie, orig: rt ? el.innerHTML : rd(el), rt, skip: false};
+  if (rt) { rtPrep(); placeFtb(); updTb(); }
 });
 document.addEventListener('keydown', e => {
   const i = S.inl; if (!i || !i.el.contains(e.target)) return;
-  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); i.skip = true; wr(i.el, i.orig); i.el.blur(); }
-  else if (e.key === 'Enter' && !i.el.hasAttribute('data-ml')) { e.preventDefault(); i.el.blur(); }
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); i.skip = true; if (i.rt) i.el.innerHTML = i.orig; else wr(i.el, i.orig); i.el.blur(); }
+  else if (e.key === 'Enter' && !i.rt && !i.el.hasAttribute('data-ml')) { e.preventDefault(); i.el.blur(); }
 }, true);
 document.addEventListener('paste', e => {
-  const el = e.target.closest?.('[data-ie]');
-  if (!el || !el.isContentEditable || PT === 'plaintext-only') return;
+  const el = e.target.closest?.('[data-ie],.rtin');
+  if (!el || !el.isContentEditable || (PT === 'plaintext-only' && !el.matches('[data-rt],.rtin'))) return;
   e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
 });
 document.addEventListener('focusout', e => {
   const i = S.inl; if (!i || e.target !== i.el) return;
-  S.inl = null;
-  const ml = i.el.hasAttribute('data-ml'), [k, a, f] = i.key.split(':');
-  const v = norm(rd(i.el), ml).slice(0, LIM[f || a] || 160);
-  if (!i.skip && v !== norm(i.orig, ml)) {
-    if (k === 'w' && f === 'title' && !v) { wr(i.el, i.orig); toast('ชื่อผลงานเว้นว่างไม่ได้'); }
-    else { if (!ml && rd(i.el) !== v) wr(i.el, v); inlineSave(i.key, v, stored(i.key)); }
+  if (e.relatedTarget && $('#ftb').contains(e.relatedTarget)) return;   // typing a link into the toolbar
+  finishInline();
+});
+function finishInline() {
+  const i = S.inl; if (!i) return;
+  S.inl = null; $('#ftb').hidden = true; $('#ftb .lnk').hidden = true;
+  const [k, a, f] = i.key.split(':'), fld = f || a;
+  let save = null;
+  if (i.rt) {
+    const lim = LIM[fld] || 4000, bl = toBlocks(i.el, lim);
+    const tp = document.createElement('template'); tp.innerHTML = i.orig;
+    if (!i.skip && JSON.stringify(bl) !== JSON.stringify(toBlocks(tp.content, lim))) {
+      const src0 = k === 's' ? S.settings : S.works.find(x => x.id === a) || {};
+      save = [{[fld]: blocksText(bl).slice(0, lim), [fld + 'R']: bl}, {[fld]: src0[fld] ?? '', [fld + 'R']: Array.isArray(src0[fld + 'R']) ? src0[fld + 'R'] : []}];
+    } else i.el.innerHTML = i.orig;
+  } else {
+    const ml = i.el.hasAttribute('data-ml');
+    const v = norm(rd(i.el), ml).slice(0, LIM[fld] || 160);
+    if (!i.skip && v !== norm(i.orig, ml)) {
+      if (k === 'w' && f === 'title' && !v) { wr(i.el, i.orig); toast('ชื่อผลงานเว้นว่างไม่ได้'); }
+      else { if (!ml && rd(i.el) !== v) wr(i.el, v); save = [{[fld]: v}, {[fld]: stored(i.key)}]; }
+    }
   }
-  if (S.pend) { S.pend = false; render(); }
+  // next tick: let the field that was clicked take focus first, so a re-render can't pull it out from under the click
+  setTimeout(() => { if (save) inlineSave(i.key, save[0], save[1]); if (S.pend) { S.pend = false; render(); } });
+}
+
+/* ---------- formatted text: stored as plain data blocks, rendered from a fixed set of tags ---------- */
+// block: {t:'p'|'h'|'q', c:[run], al?:'c'|'r'} or {t:'ul'|'ol', items:[[run]], al?}; run: {x, b?, i?, u?, k?(accent), a?(https link)}
+const BT = ['p', 'h', 'q', 'ul', 'ol'], FM = ['b', 'i', 'u', 'k', 'a'];
+const runOk = r => r && typeof r.x === 'string';
+function runH(r) {
+  let h = esc(r.x).replace(/\n/g, '<br>');
+  if (r.k) h = `<span class="acc">${h}</span>`;
+  if (r.u) h = `<u>${h}</u>`;
+  if (r.i) h = `<em>${h}</em>`;
+  if (r.b) h = `<strong>${h}</strong>`;
+  if (r.a && okUrl(r.a)) h = `<a href="${esc(String(r.a).trim())}" target="_blank" rel="noopener noreferrer">${h}</a>`;
+  return h;
+}
+const runsH = rs => Array.isArray(rs) ? rs.filter(runOk).map(runH).join('') : '';
+function richHTML(bs) {
+  return (Array.isArray(bs) ? bs : []).map(b => {
+    if (!b || !BT.includes(b.t)) return '';
+    const al = b.al === 'c' || b.al === 'r' ? 'al-' + b.al : '', ca = al ? ` class="${al}"` : '';
+    if (b.t === 'ul' || b.t === 'ol') return `<${b.t}${ca}>${(Array.isArray(b.items) ? b.items : []).map(it => `<li>${runsH(it) || '<br>'}</li>`).join('')}</${b.t}>`;
+    const inner = runsH(b.c) || '<br>';
+    return b.t === 'h' ? `<h3 class="rh${al ? ' ' + al : ''}">${inner}</h3>` : b.t === 'q' ? `<blockquote${ca}>${inner}</blockquote>` : `<p${ca}>${inner}</p>`;
+  }).join('');
+}
+const legacy = t => String(t || '').split(/\n\s*\n/).map(p => p.trim()).filter(Boolean).map(p => ({t: 'p', c: [{x: p}]}));
+const blocksOf = (r, plain) => Array.isArray(r) && r.length ? r : legacy(plain);
+const runsText = rs => (Array.isArray(rs) ? rs : []).filter(runOk).map(r => r.x).join('');
+const blocksText = bs => bs.map(b => b.items ? b.items.map((it, i) => (b.t === 'ul' ? '• ' : (i + 1) + '. ') + runsText(it)).join('\n') : runsText(b.c)).join('\n\n');
+function cleanRuns(rs, bud, noB) {
+  const out = [];
+  for (const r of Array.isArray(rs) ? rs : []) {
+    if (!runOk(r) || bud.n <= 0) continue;
+    const x = r.x.replace(/\u00a0/g, ' ').slice(0, bud.n); bud.n -= x.length;
+    const o = {x};
+    if (r.b && !noB) o.b = 1; if (r.i) o.i = 1; if (r.u) o.u = 1; if (r.k) o.k = 1;
+    if (r.a && okUrl(r.a)) o.a = String(r.a).trim().slice(0, 500);
+    const p = out[out.length - 1];
+    if (p && FM.every(f => p[f] === o[f])) p.x += x; else out.push(o);
+  }
+  while (out.length && !(out[0].x = out[0].x.replace(/^\s+/, ''))) out.shift();
+  while (out.length && !(out[out.length - 1].x = out[out.length - 1].x.replace(/\s+$/, ''))) out.pop();
+  return out.filter(r => r.x);
+}
+function cleanBlocks(bs, max) {
+  const bud = {n: max || 6000}, out = [];
+  for (const b of Array.isArray(bs) ? bs : []) {
+    if (!b || !BT.includes(b.t) || out.length >= 300) continue;
+    const al = b.al === 'c' || b.al === 'r' ? {al: b.al} : {};
+    if (b.t === 'ul' || b.t === 'ol') {
+      const items = (Array.isArray(b.items) ? b.items : []).slice(0, 200).map(it => cleanRuns(it, bud)).filter(it => it.length);
+      if (items.length) out.push({t: b.t, items, ...al});
+    } else { const c = cleanRuns(b.c, bud, b.t === 'h'); if (c.length) out.push({t: b.t, c, ...al}); }
+  }
+  return out;
+}
+// read what the browser's editor produced; only known tags and styles become formatting, everything else is plain text
+const BLK = /^(P|DIV|H[1-6]|BLOCKQUOTE|UL|OL|LI|PRE|SECTION|ARTICLE|HEADER|FOOTER|ASIDE|FIGURE|TABLE|TBODY|THEAD|TR|TD|TH|HR|DL|DT|DD)$/;
+const cnorm = (() => { const x = document.createElement('canvas').getContext('2d'); return c => { if (!c || !x) return ''; x.fillStyle = '#010203'; x.fillStyle = String(c).trim(); return x.fillStyle === '#010203' ? '' : x.fillStyle; }; })();
+const cssVar = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+let ACC = '';
+function fmt(el, f) {
+  const g = {...f}, tg = el.tagName, s = el.style;
+  if (tg === 'B' || tg === 'STRONG') g.b = 1;
+  if (tg === 'I' || tg === 'EM') g.i = 1;
+  if (tg === 'U' || tg === 'INS') g.u = 1;
+  if (s) {
+    if (s.fontWeight) g.b = /bold/.test(s.fontWeight) || +s.fontWeight >= 600 ? 1 : 0;
+    if (s.fontStyle) g.i = s.fontStyle === 'italic' ? 1 : 0;
+    const td = s.textDecorationLine || s.textDecoration; if (td) g.u = /underline/.test(td) ? 1 : 0;
+    const col = tg === 'FONT' ? el.getAttribute('color') : s.color;
+    if (col) g.k = cnorm(col) === ACC ? 1 : 0;
+  }
+  if (el.classList?.contains('acc')) g.k = 1;
+  if (tg === 'A') { const h = (el.getAttribute('href') || '').trim(); g.a = okUrl(h) ? h : 0; }
+  return g;
+}
+function runsOf(nodes, f, out) {
+  for (const ch of nodes) {
+    if (ch.nodeType === 3) { const x = ch.data.replace(/[\r\n\t]+/g, ' '); if (x) out.push({...f, x}); }
+    else if (ch.nodeType === 1 && !/^(SCRIPT|STYLE|TEMPLATE)$/.test(ch.tagName)) {
+      if (ch.tagName === 'BR') { out.push({...f, x: '\n'}); continue; }
+      const blk = BLK.test(ch.tagName), last = out[out.length - 1];
+      if (blk && last && !last.x.endsWith('\n')) out.push({x: '\n'});
+      runsOf(ch.childNodes, fmt(ch, f), out);
+      if (blk) out.push({x: '\n'});
+    }
+  }
+  return out;
+}
+function toBlocks(root, max) {
+  ACC = cnorm(cssVar('--acc'));
+  const out = []; let loose = [];
+  const flush = () => { if (loose.length) out.push({t: 'p', c: loose}); loose = []; };
+  const alOf = el => { const a = ((el.style && el.style.textAlign) || el.getAttribute('align') || '').toLowerCase(); return el.classList.contains('al-c') || a === 'center' ? 'c' : el.classList.contains('al-r') || a === 'right' || a === 'end' ? 'r' : ''; };
+  const walk = (node, al) => {
+    for (const ch of node.childNodes) {
+      if (ch.nodeType !== 1 || !BLK.test(ch.tagName)) { runsOf([ch], {}, loose); continue; }
+      flush();
+      const tg = ch.tagName, A = (alOf(ch) || al) ? {al: alOf(ch) || al} : {};
+      if (tg === 'UL' || tg === 'OL') out.push({t: tg.toLowerCase(), items: [...ch.children].map(li => runsOf(li.childNodes, fmt(li, {}), [])), ...A});
+      else if (/^H[1-6]$/.test(tg)) out.push({t: 'h', c: runsOf(ch.childNodes, {}, []), ...A});
+      else if (tg === 'BLOCKQUOTE') out.push({t: 'q', c: runsOf(ch.childNodes, {}, []), ...A});
+      else if ([...ch.children].some(c => BLK.test(c.tagName))) walk(ch, A.al || '');
+      else out.push({t: 'p', c: runsOf(ch.childNodes, fmt(ch, {}), []), ...A});
+    }
+    flush();
+  };
+  walk(root, '');
+  return cleanBlocks(out, max);
+}
+
+/* ---------- formatting toolbar (in the forms and floating over the page) ---------- */
+const TB = [['bold', '<b>B</b>', 'ตัวหนา (Ctrl+B)', 1], ['italic', '<i>I</i>', 'ตัวเอียง (Ctrl+I)', 1], ['underline', '<u>U</u>', 'ขีดเส้นใต้ (Ctrl+U)', 1], ['acc', '<span class="tacc">A</span>', 'สีเน้น', 1], 0,
+  ['h', '<span class="hh">H</span>', 'หัวข้อย่อย', 1], ['q', I.quote, 'ข้อความเด่น / คำพูด', 1], ['ul', I.ul, 'รายการแบบจุด', 1], ['ol', I.ol, 'รายการแบบตัวเลข', 1], 0,
+  ['al:l', I.aL, 'ชิดซ้าย', 1], ['al:c', I.aC, 'กึ่งกลาง', 1], ['al:r', I.aR, 'ชิดขวา', 1], 0, ['link', I.link, 'ใส่ลิงก์'], ['clear', I.clr, 'ล้างรูปแบบตัวอักษร']];
+const tbHTML = () => TB.map(b => b ? `<button type="button" data-cmd="${b[0]}" aria-label="${b[2]}" title="${b[2]}"${b[3] ? ' aria-pressed="false"' : ''}>${b[1]}</button>` : '<span class="sep" aria-hidden="true"></span>').join('') +
+  '<div class="lnk" hidden><input type="url" placeholder="https://" aria-label="ที่อยู่ลิงก์" autocomplete="off"><button type="button" data-lk="ok">ใส่ลิงก์</button><button type="button" data-lk="rm">เอาลิงก์ออก</button><button type="button" data-lk="cancel">ยกเลิก</button></div>';
+function rtPrep() { try { document.execCommand('defaultParagraphSeparator', false, 'p'); document.execCommand('styleWithCSS', false, false); } catch (e) {} }
+function selIn(root) { const s = getSelection(); return s.rangeCount && root.contains(s.getRangeAt(0).commonAncestorContainer) ? s.getRangeAt(0) : null; }
+function setRange(k) { try { const r = document.createRange(); r.setStart(k[0], k[1]); r.setEnd(k[2], k[3]); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } catch (e) {} }
+function caretEnd(root) { const r = document.createRange(); r.selectNodeContents(root); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+// unwrap paragraphs/divs that hold other blocks (Chrome nests lists inside <p>); k is the saved selection
+function tidy(root, k) {
+  let moved = false, again = true;
+  while (again) {
+    again = false;
+    for (const el of [...root.children]) {
+      if (!/^(P|DIV)$/.test(el.tagName) || ![...el.children].some(c => BLK.test(c.tagName))) continue;
+      const idx = [...root.childNodes].indexOf(el);
+      for (const i of [0, 2]) if (k[i] === el) { k[i] = root; k[i + 1] += idx; }
+      el.replaceWith(...el.childNodes); moved = again = true;
+    }
+  }
+  return moved;
+}
+// top-level blocks touched by the selection; loose text at the top level is wrapped in <p> first
+function topBlocks(root) {
+  let r = selIn(root); if (!r) return [];
+  const k = [r.startContainer, r.startOffset, r.endContainer, r.endOffset];
+  const moved = tidy(root, k);
+  if (!root.firstChild) { const p = document.createElement('p'); p.append(document.createElement('br')); root.append(p); setRange([p, 0, p, 0]); }
+  else if ([...root.childNodes].some(n => !(n.nodeType === 1 && BLK.test(n.tagName)) && !(n.nodeType === 3 && !n.data.trim()))) {
+    let p = null;
+    for (const n of [...root.childNodes]) {
+      if (n.nodeType === 1 && BLK.test(n.tagName)) { p = null; continue; }
+      if (!p) { if (n.nodeType === 3 && !n.data.trim()) continue; p = document.createElement('p'); root.insertBefore(p, n); }
+      p.append(n);
+    }
+    if (k[0] === root || k[2] === root) caretEnd(root.lastElementChild || root); else setRange(k);
+  } else if (moved) setRange(k);
+  r = selIn(root); if (!r) return [];
+  return [...root.children].filter(b => r.intersectsNode(b));
+}
+// turn the selected blocks into one list, or back into paragraphs when they already are that list
+function setList(root, tag) {
+  const bs = topBlocks(root); if (!bs.length) return;
+  const r = selIn(root), k = r && [r.startContainer, r.startOffset, r.endContainer, r.endOffset];
+  const map = (a, b) => { if (k) for (const i of [0, 2]) if (k[i] === a) k[i] = b; };
+  if (bs.every(b => b.tagName === tag)) {
+    for (const l of bs) {
+      for (const li of [...l.children]) { const p = document.createElement('p'); while (li.firstChild) p.append(li.firstChild); if (!p.firstChild) p.append(document.createElement('br')); map(li, p); l.before(p); }
+      l.remove();
+    }
+  } else {
+    const l = document.createElement(tag.toLowerCase()); bs[0].before(l);
+    for (const b of bs) {
+      if (/^(UL|OL)$/.test(b.tagName)) { for (const li of [...b.children]) l.append(li); b.remove(); continue; }
+      const li = document.createElement('li'); while (b.firstChild) li.append(b.firstChild); if (!li.firstChild) li.append(document.createElement('br'));
+      map(b, li); l.append(li); b.remove();
+    }
+    for (const nb of [l.previousElementSibling, l.nextElementSibling]) if (nb?.tagName === tag) { if (nb === l.previousElementSibling) nb.append(...l.childNodes); else nb.prepend(...l.childNodes); l.remove(); break; }
+  }
+  if (k) setRange(k);
+}
+function setBlock(root, tag) {
+  const bs = topBlocks(root).filter(b => !/^(UL|OL)$/.test(b.tagName)); if (!bs.length) return;
+  const off = bs.every(b => b.tagName === tag), r = selIn(root), k = r && [r.startContainer, r.startOffset, r.endContainer, r.endOffset];
+  for (const b of bs) {
+    const n = document.createElement(off ? 'p' : tag.toLowerCase());
+    if (!off && tag === 'H3') n.className = 'rh';
+    for (const c of ['al-c', 'al-r']) if (b.classList.contains(c)) n.classList.add(c);
+    while (b.firstChild) n.append(b.firstChild);
+    b.replaceWith(n);
+    if (k) k.forEach((x, i) => { if (x === b) k[i] = n; });
+  }
+  if (k) setRange(k);
+}
+function setAlign(root, a) {
+  for (const b of topBlocks(root)) {
+    b.classList.remove('al-c', 'al-r'); b.style.textAlign = ''; b.removeAttribute('align');
+    if (!b.getAttribute('style')) b.removeAttribute('style');
+    if (!b.className) b.removeAttribute('class');
+    if (a !== 'l') b.classList.add('al-' + a);
+  }
+}
+function rtExec(root, c, a) {
+  if (!selIn(root)) { root.focus({preventScroll: true}); caretEnd(root); }
+  rtPrep();
+  if (c === 'h') setBlock(root, 'H3');
+  else if (c === 'q') setBlock(root, 'BLOCKQUOTE');
+  else if (c === 'al') setAlign(root, a);
+  else if (c === 'ul' || c === 'ol') setList(root, c.toUpperCase());
+  else if (c === 'acc') { const acc = cssVar('--acc'), on = cnorm(document.queryCommandValue('foreColor')) === cnorm(acc); document.execCommand('foreColor', false, on ? cssVar('--ink') : acc); }
+  else if (c === 'clear') { document.execCommand('removeFormat'); document.execCommand('unlink'); }
+  else document.execCommand(c);
+  root.dispatchEvent(new Event('input', {bubbles: true}));
+  updTb();
+}
+const linkAt = (root, r) => { const n = r?.startContainer, e = n && (n.nodeType === 1 ? n : n.parentElement)?.closest('a'); return e && root.contains(e) ? e : null; };
+function linkOpen(tb, root) {
+  if (!selIn(root)) { root.focus({preventScroll: true}); caretEnd(root); }
+  tb._r = selIn(root)?.cloneRange() || null;
+  const a = linkAt(root, tb._r), box = tb.querySelector('.lnk'), inp = box.querySelector('input');
+  inp.value = a ? a.getAttribute('href') : '';
+  box.querySelector('[data-lk=rm]').hidden = !a;
+  box.hidden = false; if (tb.id === 'ftb') placeFtb();
+  inp.focus();
+}
+function linkDone(tb, root, act) {
+  const box = tb.querySelector('.lnk'), inp = box.querySelector('input');
+  let u = inp.value.trim();
+  if (act === 'ok' && u) {
+    if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    if (!okUrl(u)) { toast('ลิงก์ต้องเป็นที่อยู่เว็บ เช่น https://example.com'); inp.focus(); return; }
+  }
+  if (!root) { box.hidden = true; return; }
+  root.focus({preventScroll: true});                 // focus first, then hide the box, so the edit isn't ended by the blur
+  if (tb._r) { const s = getSelection(); s.removeAllRanges(); s.addRange(tb._r); }
+  box.hidden = true; if (tb.id === 'ftb') placeFtb();
+  if (act === 'cancel') return;
+  rtPrep();
+  const r = selIn(root), a = linkAt(root, r);
+  const selA = () => { const x = document.createRange(); x.selectNodeContents(a); const s = getSelection(); s.removeAllRanges(); s.addRange(x); };
+  if (act === 'rm' || (act === 'ok' && !u)) { if (a && r?.collapsed) selA(); document.execCommand('unlink'); }
+  else if (a && r?.collapsed) a.setAttribute('href', u);
+  else if (!r || r.collapsed) document.execCommand('insertHTML', false, `<a href="${esc(u)}">${esc(u)}</a>`);
+  else document.execCommand('createLink', false, u);
+  root.dispatchEvent(new Event('input', {bubbles: true})); updTb();
+}
+function bindTb(tb, getRoot) {
+  tb.innerHTML = tbHTML();
+  tb.addEventListener('mousedown', e => { if (!e.target.closest('input')) e.preventDefault(); });   // keep the text selection
+  tb.addEventListener('click', e => {
+    const b = e.target.closest('button'), root = getRoot(); if (!b || !root) return;
+    if (b.dataset.lk) return linkDone(tb, root, b.dataset.lk);
+    const [c, a] = b.dataset.cmd.split(':');
+    if (c === 'link') linkOpen(tb, root); else rtExec(root, c, a);
+  });
+  tb.querySelector('.lnk input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); linkDone(tb, getRoot(), 'ok'); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); linkDone(tb, getRoot(), 'cancel'); }
+  });
+}
+for (const tb of $$('.rtb[data-ed]')) bindTb(tb, () => $('#' + tb.dataset.ed));
+bindTb($('#ftb'), () => S.inl?.rt ? S.inl.el : null);
+$('#ftb').addEventListener('focusout', e => {
+  const i = S.inl; if (i && !$('#ftb').contains(e.relatedTarget) && e.relatedTarget !== i.el) finishInline();
+});
+function updTb() {
+  const a = document.activeElement, root = a && a.isContentEditable && (a.matches('.rtin') || a.hasAttribute('data-rt')) ? a : null;
+  if (!root) return;
+  const tb = root.matches('.rtin') ? root.parentElement.querySelector('.rtb') : $('#ftb'); if (!tb) return;
+  const s = getSelection(); let n = s.anchorNode; if (!n || !root.contains(n)) return;
+  while (n && n !== root && n.parentNode !== root) n = n.parentNode;
+  const top = n && n !== root && n.nodeType === 1 ? n : null;
+  const q = c => { try { return document.queryCommandState(c); } catch (e) { return false; } };
+  let acc = false; try { acc = cnorm(document.queryCommandValue('foreColor')) === cnorm(cssVar('--acc')); } catch (e) {}
+  const al = top?.classList.contains('al-c') ? 'c' : top?.classList.contains('al-r') ? 'r' : 'l';
+  const on = {bold: q('bold'), italic: q('italic'), underline: q('underline'), acc, h: top?.tagName === 'H3', q: top?.tagName === 'BLOCKQUOTE',
+    ul: top?.tagName === 'UL', ol: top?.tagName === 'OL', 'al:l': al === 'l', 'al:c': al === 'c', 'al:r': al === 'r'};
+  for (const b of tb.querySelectorAll('[data-cmd]')) if (b.dataset.cmd in on) b.setAttribute('aria-pressed', String(!!on[b.dataset.cmd]));
+}
+function placeFtb() {
+  const tb = $('#ftb'), i = S.inl;
+  if (!i || !i.rt || !document.contains(i.el)) { tb.hidden = true; return; }
+  tb.hidden = false;
+  const r = i.el.getBoundingClientRect(), h = tb.offsetHeight, w = tb.offsetWidth, t0 = 72;
+  let y = r.top - h - 10;
+  if (y < t0) y = r.top >= t0 && r.bottom + h + 18 <= innerHeight ? r.bottom + 10 : t0;
+  tb.style.top = Math.round(y) + 'px';
+  tb.style.left = Math.round(Math.max(8, Math.min(r.left, innerWidth - w - 8))) + 'px';
+}
+document.addEventListener('selectionchange', updTb);
+addEventListener('scroll', () => { if (S.inl?.rt) placeFtb(); }, true);
+addEventListener('resize', () => { if (S.inl?.rt) placeFtb(); });
+
+/* ---------- delete works (undo puts the work back; its files are removed only after the undo window) ---------- */
+const pendDel = new Map();
+function flushDel(key) { const ids = pendDel.get(key) || []; pendDel.delete(key); for (const a of ids) if (okId(a)) S.assets?.delete(a).catch(() => {}); }
+addEventListener('pagehide', () => { for (const k of [...pendDel.keys()]) flushDel(k); });
+function askDel(id) {
+  if (!S.can) return;
+  if (sample()) { hideSamples([id]); return; }
+  const w = S.works.find(x => x.id === id); if (!w) return;
+  const n = media(w).length;
+  $('#cfH').textContent = 'ลบผลงานนี้?';
+  $('#cfP').textContent = `“${w.title || T('untitled')}”${n ? ` และไฟล์รูป/วิดีโอ ${n} ไฟล์` : ''} จะถูกลบออกจากเว็บ หลังลบยังกด “เลิกทำ” ได้อีกครู่หนึ่ง`;
+  S.cfId = id; openDlg('#cf');
+}
+$('#cfOk').onclick = () => {
+  const id = S.cfId; S.cfId = null; $('#cf').close();
+  if (!id) return;
+  if (S.draft?.id === id) cancelEdit();
+  removeWork(id);
+};
+async function removeWork(id) {
+  const w = S.works.find(x => x.id === id); if (!w || !S.db) return;
+  const {id: _, ...doc} = w;
+  try { await S.db.collection('works').doc(id).delete(); } catch (e) { toast(dbMsg(e)); return; }
+  if (S.cur === id) location.hash = 'work';
+  const key = id + ':' + Date.now();
+  pendDel.set(key, (w.media || []).map(m => m.id));
+  const tm = setTimeout(() => flushDel(key), 15000);
+  toast(`ลบ “${w.title || T('untitled')}” แล้ว`, async () => {
+    clearTimeout(tm);
+    try { await S.db.collection('works').doc(id).set(doc); pendDel.delete(key); toast('กู้คืนผลงานแล้ว'); }
+    catch (e) { flushDel(key); toast(dbMsg(e)); }
+  });
+}
+// sample works are never saved; "deleting" one only hides it (db site/samples)
+async function hideSamples(ids) {
+  if (!S.db || !S.can) return;
+  const prev = [...S.hidden], next = ids ? [...new Set([...prev, ...ids])] : [];
+  const put = async h => { await S.db.doc('site/samples').set({hidden: h}); S.hidden = h; heroSig = ''; render(); };
+  try { await put(next); } catch (e) { toast(dbMsg(e)); return; }
+  if (S.cur && next.includes(S.cur)) location.hash = 'work';
+  if (!ids) { toast('แสดงผลงานตัวอย่างอีกครั้งแล้ว'); return; }
+  toast(next.length >= SAMPLE.length ? 'ซ่อนผลงานตัวอย่างทั้งหมดแล้ว' : 'ซ่อนผลงานตัวอย่างแล้ว', async () => { try { await put(prev); toast('เลิกทำแล้ว'); } catch (e) { toast(dbMsg(e)); } });
+}
+
+/* ---------- theme (db site/theme, applied as CSS variables) ---------- */
+const PRE = {
+  black: ['ดำ', '#000000', '#ffffff', '#ff4a1c'], white: ['ขาว', '#ffffff', '#111111', '#d9370f'], paper: ['กระดาษ', '#efebe3', '#1c1a16', '#b0391b'],
+  night: ['กลางคืน', '#0f1218', '#e9edf3', '#7cc4ff'], forest: ['ป่า', '#0f1a14', '#ece8da', '#c9de6a'], wine: ['ไวน์', '#1d0a10', '#f6e9e4', '#ff8f70']
+};
+const FONTS = {
+  h: {archivo: ['Archivo · หนา กว้าง', '"Archivo","Anuphan",system-ui,sans-serif', ''],
+    serif: ['Playfair · คลาสสิก', '"Playfair Display","Noto Serif Thai",Georgia,serif', 'family=Playfair+Display:wght@600;700;800&family=Noto+Serif+Thai:wght@600;700;800'],
+    poster: ['Oswald · โปสเตอร์', '"Oswald","Kanit",system-ui,sans-serif', 'family=Oswald:wght@500;600;700&family=Kanit:wght@500;600;700'],
+    prompt: ['Prompt · โมเดิร์น', '"Prompt",system-ui,sans-serif', 'family=Prompt:wght@500;600;700;800']},
+  b: {anuphan: ['Anuphan', '"Archivo","Anuphan",system-ui,-apple-system,"Segoe UI",sans-serif', ''],
+    sarabun: ['Sarabun', '"Sarabun",system-ui,sans-serif', 'family=Sarabun:wght@400;500;600;700'],
+    plex: ['IBM Plex Sans Thai', '"IBM Plex Sans Thai",system-ui,sans-serif', 'family=IBM+Plex+Sans+Thai:wght@400;500;600;700'],
+    serif: ['Noto Serif Thai', '"Noto Serif Thai",Georgia,serif', 'family=Noto+Serif+Thai:wght@400;500;600;700']}
+};
+const TH_DEF = {preset: 'black', bg: '#000000', ink: '#ffffff', acc: '#ff4a1c', hf: 'archivo', bf: 'anuphan', hs: 'm', up: 1, r: 'pill', ratio: ''};
+const RAT = /^(4\/5|2\/3|1\/1|16\/9)$/;
+const hex = v => /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : null;
+function cleanTheme(t) {
+  t = t || {}; const o = {...TH_DEF};
+  if (PRE[t.preset] || t.preset === 'custom') o.preset = t.preset;
+  if (PRE[o.preset]) [, o.bg, o.ink, o.acc] = PRE[o.preset];
+  for (const k of ['bg', 'ink', 'acc']) if (hex(t[k])) o[k] = hex(t[k]);
+  if (FONTS.h[t.hf]) o.hf = t.hf;
+  if (FONTS.b[t.bf]) o.bf = t.bf;
+  if (['s', 'm', 'l'].includes(t.hs)) o.hs = t.hs;
+  if (t.up === 0 || t.up === 1) o.up = t.up;
+  if (['pill', 'soft', 'square'].includes(t.r)) o.r = t.r;
+  if (RAT.test(t.ratio)) o.ratio = t.ratio;
+  return o;
+}
+const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+const gf = fam => 'https://fonts.googleapis.com/css2?' + fam + '&display=swap';
+function loadFont(u) {
+  if ($$('link[data-gf]').some(l => l.getAttribute('data-gf') === u)) return;
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = u; l.setAttribute('data-gf', u); document.head.append(l);
+}
+let thCache = '';
+function applyTheme() {
+  if (!S.themeLoaded && !S.thdraft) return;   // keep the last known look until the saved theme arrives
+  const t = cleanTheme(S.thdraft || S.theme), r = document.documentElement, ls = st().ratio;
+  const v = {'--bg': t.bg, '--ink': t.ink, '--acc': t.acc, '--acc-ink': cr(t.acc, '#ffffff') >= cr(t.acc, '#000000') ? '#ffffff' : '#000000',
+    '--hf': FONTS.h[t.hf][1], '--f': FONTS.b[t.bf][1], '--hs': {s: '.84', m: '1', l: '1.16'}[t.hs], '--up': t.up ? 'uppercase' : 'none',
+    '--r': {pill: '999px', soft: '10px', square: '0px'}[t.r], '--ar': t.ratio || (RAT.test(ls) ? ls : '4/5')};
+  const cs = lum(t.bg) > .35 ? 'light' : 'dark', fonts = [FONTS.h[t.hf][2], FONTS.b[t.bf][2]].filter(Boolean).map(gf);
+  for (const k in v) r.style.setProperty(k, v[k]);
+  r.style.colorScheme = cs;
+  fonts.forEach(loadFont);
+  if (!S.thdraft) { const c = JSON.stringify({v, cs, fonts}); if (c !== thCache) { thCache = c; try { localStorage.setItem('pf-theme-v1', c); } catch (e) {} } }
+}
+function openTheme(restored) {
+  if (!S.can) return;
+  S.thdraft = cleanTheme(restored || S.theme);
+  if (!S.thdraft.ratio) S.thdraft.ratio = RAT.test(st().ratio) ? st().ratio : '4/5';
+  for (const g of ['h', 'b']) for (const k in FONTS[g]) if (FONTS[g][k][2]) loadFont(gf(FONTS[g][k][2]));   // so each option previews in its own font
+  $('#thPresets').innerHTML = Object.entries(PRE).map(([k, p]) => `<button type="button" class="sw" data-pre="${k}" aria-pressed="false"><span class="swc"><b>Aa</b><i></i></span><span>${p[0]}</span></button>`).join('');
+  for (const b of $$('#thPresets .sw')) { const p = PRE[b.dataset.pre], c = b.querySelector('.swc'); c.style.background = p[1]; c.style.color = p[2]; c.querySelector('i').style.background = p[3]; }
+  for (const [g, sel, key, sampleTxt] of [['h', '#thHf', 'hf', 'ผลงาน Work'], ['b', '#thBf', 'bf', 'เนื้อหา ภาษาไทย Aa']]) {
+    $(sel).innerHTML = Object.entries(FONTS[g]).map(([k, f]) => `<button type="button" class="opt" data-${key}="${k}" aria-pressed="false"><b>${sampleTxt}</b><small>${esc(f[0])}</small></button>`).join('');
+    for (const b of $$(sel + ' .opt')) b.querySelector('b').style.fontFamily = FONTS[g][b.dataset[key]][1];
+  }
+  syncTheme(); openDlg('#thd'); applyTheme();
+}
+function syncTheme(keepColors) {
+  const t = S.thdraft; if (!t) return;
+  for (const b of $$('#thPresets .sw')) b.setAttribute('aria-pressed', String(t.preset === b.dataset.pre));
+  for (const b of $$('#thHf .opt')) b.setAttribute('aria-pressed', String(t.hf === b.dataset.hf));
+  for (const b of $$('#thBf .opt')) b.setAttribute('aria-pressed', String(t.bf === b.dataset.bf));
+  for (const sg of $$('#thd .seg')) for (const b of sg.children) b.setAttribute('aria-pressed', String(String(t[sg.dataset.k]) === b.dataset.v));
+  if (!keepColors) { $('#thBg').value = t.bg; $('#thInk').value = t.ink; $('#thAcc').value = t.acc; }
+  const w = [];
+  if (cr(t.bg, t.ink) < 4.5) w.push('สีตัวอักษรกับพื้นหลังใกล้กันเกินไป อาจอ่านยาก');
+  if (cr(t.bg, t.acc) < 2.2) w.push('สีเน้นกลืนกับพื้นหลัง ลองเลือกสีที่ตัดกันมากขึ้น');
+  $('#thWarn').textContent = w.join(' · '); $('#thWarn').hidden = !w.length;
+}
+$('#thForm').addEventListener('click', e => {
+  const t = S.thdraft; if (!t) return;
+  const p = e.target.closest('[data-pre]'), o = e.target.closest('[data-hf],[data-bf]'), sb = e.target.closest('.seg button');
+  if (p) { const c = PRE[p.dataset.pre]; Object.assign(t, {preset: p.dataset.pre, bg: c[1], ink: c[2], acc: c[3]}); }
+  else if (o) { if (o.dataset.hf) t.hf = o.dataset.hf; else t.bf = o.dataset.bf; }
+  else if (sb) { const k = sb.parentElement.dataset.k; t[k] = k === 'up' ? +sb.dataset.v : sb.dataset.v; }
+  else return;
+  syncTheme(); applyTheme();
+});
+$('#thForm').addEventListener('input', e => {
+  const t = S.thdraft, k = {thBg: 'bg', thInk: 'ink', thAcc: 'acc'}[e.target.id]; if (!t || !k || !hex(e.target.value)) return;
+  t[k] = hex(e.target.value);
+  t.preset = Object.keys(PRE).find(n => PRE[n][1] === t.bg && PRE[n][2] === t.ink && PRE[n][3] === t.acc) || 'custom';
+  syncTheme(true); applyTheme();
+});
+$('#thReset').onclick = () => { if (!S.thdraft) return; S.thdraft = {...cleanTheme({}), ratio: '4/5'}; syncTheme(); applyTheme(); toast('กลับเป็นธีมเริ่มต้นแล้ว กด "บันทึก" เพื่อใช้'); };
+$('#thForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const t = S.thdraft; if (!t || !S.db) return;
+  const doc = cleanTheme(t), prev = S.themeExists ? cleanTheme(S.theme) : {...TH_DEF};
+  const btn = $('#thSave'); btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
+  try {
+    await S.db.doc('site/theme').set(doc);
+    S.theme = doc; S.themeExists = true; S.themeLoaded = true; S.thdraft = null; $('#thd').close(); applyTheme();
+    toast('บันทึกธีมแล้ว', async () => {
+      try { await S.db.doc('site/theme').set(prev); S.theme = prev; applyTheme(); toast('เลิกทำแล้ว'); } catch (err) { toast(dbMsg(err)); }
+    });
+  } catch (err) { toast(dbMsg(err)); }
+  btn.disabled = false; btn.textContent = 'บันทึก';
 });
 
 /* ---------- site texts panel ---------- */
@@ -1102,7 +1668,7 @@ async function boot(saved) {
   S.restore = saved || null;
   window.claude?.hot?.snapshot?.(() => ({
     draft: S.draft ? {...S.draft, media: S.draft.media.filter(m => m.id).map(({id, type}) => ({id, type}))} : null,
-    sdraft: S.sdraft, tdraft: S.tdraft, edit: S.edit
+    sdraft: S.sdraft, tdraft: S.tdraft, thdraft: S.thdraft, edit: S.edit
   }));
   renderChrome();
   const db = await use('db');
@@ -1124,6 +1690,15 @@ async function boot(saved) {
     S.settings = s.exists ? {...s.data()} : {}; S.settingsSet = s.exists;
     heroSig = ''; render();
   }, () => {});
+  db.doc('site/samples').onSnapshot(s => {
+    const h = s.exists ? s.data().hidden : null;
+    S.hidden = Array.isArray(h) ? h.filter(x => typeof x === 'string') : [];
+    heroSig = ''; render();
+  }, () => {});
+  db.doc('site/theme').onSnapshot(s => {
+    S.theme = s.exists ? {...s.data()} : {}; S.themeExists = s.exists; S.themeLoaded = true;
+    applyTheme(); if (S.thdraft && $('#thd').open) syncTheme();
+  }, () => { S.themeLoaded = true; applyTheme(); });
   const [assets, dl] = await Promise.all([use('assets'), use('downloads')]);
   S.assets = assets; S.dl = dl;
   $('#qPng').hidden = $('#qSvg').hidden = !dl;
@@ -1135,6 +1710,7 @@ async function boot(saved) {
     if (r.draft) openEdit(r.draft.id, {...r.draft, nw: r.draft.nw || [], rmv: r.draft.rmv || []});
     else if (r.sdraft) openSettings(r.sdraft);
     else if (r.tdraft) openTexts(r.tdraft);
+    else if (r.thdraft) openTheme(r.thdraft);
   }
 }
 const hot = window.claude?.hot;
