@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cinematic portfolio</title>
+<meta name="claude:search" content="A dark, cinematic portfolio website with a Thai-language interface, styled like an independent film studio's site: a full-bleed rotating hero of featured works, a poster grid with category filters, and a full-screen page for each project with its photos, videos, credits and links. Editors upload images and videos, attach links, and every link gets a scannable QR code to copy or download. Also called a showcase, gallery or reel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--mute:#9b9b9b;--line:#262626;--panel:#0e0e0e;--acc:#ff4a1c;--f:"Archivo","Anuphan",system-ui,-apple-system,"Segoe UI",sans-serif;--g:max(4vw,16px);--ar:4/5}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f);overflow-x:clip}
+a{color:inherit;text-decoration:none}
+img,video,svg{max-width:100%;display:block}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{padding-inline:var(--g)}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;height:64px;padding-inline:var(--g);background:rgba(0,0,0,.86);backdrop-filter:blur(8px)}
+.logo{font-weight:800;font-stretch:112%;font-size:clamp(20px,2.4vw,28px);line-height:1;letter-spacing:-.01em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+.top nav{margin-left:auto;display:flex;align-items:center}
+.top nav a{min-height:44px;display:inline-flex;align-items:center;padding:0 clamp(6px,1.2vw,14px);font-size:15px;font-weight:500}
+.top nav a:hover{color:var(--mute)}
+#editBtn{min-height:44px;margin-left:6px;padding:0 14px;border:1px solid #444;background:none;border-radius:999px;font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#editBtn svg{width:16px;height:16px}
+#editBtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* hero */
+.hero{position:relative;height:min(82vh,820px);min-height:440px;overflow:hidden;background:#0b0b0b}
+.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .9s,visibility .9s}
+.slide.on{opacity:1;visibility:visible}
+.slide>img,.slide>video,.slide>svg,.slide>.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slide::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45) 0,transparent 26%,transparent 48%,rgba(0,0,0,.88) 100%)}
+.cap{position:absolute;z-index:2;left:var(--g);right:var(--g);bottom:clamp(64px,7vw,88px);display:flex;align-items:flex-end;justify-content:space-between;gap:16px 32px;flex-wrap:wrap}
+.cap .meta{margin:0 0 8px;color:#d6d6d6;font-size:15px}
+.cap h2{margin:0;font-size:clamp(44px,8.6vw,132px);line-height:1;font-weight:800;font-stretch:86%;letter-spacing:-.028em;overflow-wrap:anywhere}
+.view{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 20px;border:1px solid rgba(255,255,255,.7);border-radius:999px;font-weight:600;font-size:15px;white-space:nowrap}
+.slide:hover .view{background:#fff;color:#000}
+.hctl{position:absolute;z-index:3;left:var(--g);right:var(--g);bottom:18px;display:flex;align-items:center;gap:12px}
+.hctl .bars{display:flex;gap:6px;flex:1}
+.hctl .bars button{flex:1;max-width:72px;height:44px;border:0;background:none;padding:0;position:relative}
+.hctl .bars button::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:rgba(255,255,255,.3)}
+.hctl .bars button[aria-current=true]::before{background:#fff}
+.hctl .num{font-size:14px;color:#ccc;font-variant-numeric:tabular-nums}
+.ib{width:44px;height:44px;display:inline-grid;place-items:center;border:0;background:none;color:inherit;border-radius:50%}
+.ib:hover{background:rgba(255,255,255,.12)}
+.ib svg{width:22px;height:22px}
+.hempty{position:absolute;inset:0;display:grid;align-content:end;padding:0 var(--g) clamp(48px,7vw,88px);background:radial-gradient(120% 80% at 70% 20%,#1d1d1d,#000 70%)}
+.hempty h2{margin:0;font-size:clamp(56px,12vw,190px);line-height:.86;font-weight:800;font-stretch:80%;letter-spacing:-.035em;text-transform:uppercase;overflow-wrap:anywhere}
+.hempty p{margin:16px 0 0;color:var(--mute);max-width:52ch}
+
+/* work grid */
+.bar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding-block:clamp(36px,5vw,64px) 20px}
+.bar h2{margin:0;font-size:clamp(34px,4.6vw,56px);line-height:1;font-weight:800;font-stretch:88%;letter-spacing:-.02em}
+.bar h2 small{font-size:.42em;font-weight:500;color:var(--mute);letter-spacing:0;margin-left:10px;vertical-align:super}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #333;background:none;font-size:15px;white-space:nowrap}
+.chip:hover{border-color:#777}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{margin:0 0 20px;padding:12px 16px;border-left:2px solid var(--acc);background:#0f0f0f;color:#cfcfcf;font-size:15px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.note .btn{margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,270px),1fr));gap:clamp(22px,3vw,40px) clamp(10px,1.4vw,20px);padding-bottom:clamp(56px,8vw,112px)}
+.tile{position:relative}
+.tile>a{display:block}
+.tile .m{position:relative;aspect-ratio:var(--ar);overflow:hidden;background:#141414}
+.tile .m>img,.tile .m>video,.tile .m>svg,.tile .m>.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.7,.2,1),opacity .4s}
+.tile>a:hover .m>*:first-child{transform:scale(1.045)}
+.tile .t{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-top:12px}
+.tile h3{margin:0;font-size:clamp(16px,1.5vw,19px);font-weight:700;line-height:1.2}
+.tile .k{color:var(--mute);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tile .c{color:var(--mute);font-size:14px;margin-top:2px}
+.tag{position:absolute;z-index:1;top:10px;left:10px;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;background:rgba(0,0,0,.62);border-radius:999px;font-size:13px}
+.tag svg{width:12px;height:12px}
+.tools{position:absolute;z-index:2;top:8px;right:8px;display:flex;gap:4px}
+.tools button{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:#fff;color:#000}
+.tools button svg{width:18px;height:18px}
+.tools button:hover{background:var(--acc);color:#fff}
+.addtile{display:grid;place-items:center;align-content:center;gap:10px;aspect-ratio:var(--ar);border:1px dashed #444;background:none;width:100%;color:var(--mute);font-size:15px}
+.addtile:hover{border-color:#fff;color:#fff}
+.addtile svg{width:36px;height:36px}
+.skel{aspect-ratio:var(--ar);background:linear-gradient(100deg,#111 30%,#1a1a1a 50%,#111 70%) 0 0/300% 100%;animation:sh 1.4s linear infinite}
+@keyframes sh{to{background-position:-300% 0}}
+.ph{display:grid;place-items:center;background:#161616;color:#3a3a3a;font-weight:800;font-size:clamp(40px,6vw,80px);font-stretch:80%;text-transform:uppercase}
+
+/* about + contact */
+.about{border-top:1px solid var(--line);padding-block:clamp(56px,8vw,120px)}
+.about .big{margin:0 0 clamp(32px,5vw,64px);font-size:clamp(34px,5.4vw,76px);line-height:1.02;font-weight:700;font-stretch:90%;letter-spacing:-.022em;max-width:20ch}
+.cols{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(32px,6vw,96px)}
+.cols .txt{font-size:17px;line-height:1.75;color:#dcdcdc;white-space:pre-line;max-width:62ch;margin:0}
+.ct h3{margin:0 0 14px;font-size:14px;font-weight:500;color:var(--mute)}
+.mail{display:inline-block;font-size:clamp(22px,2.6vw,34px);font-weight:700;line-height:1.2;overflow-wrap:anywhere;border-bottom:2px solid #fff}
+.mail:hover{color:var(--acc);border-color:var(--acc)}
+.ct .ph2{margin:10px 0 0;color:#cfcfcf}
+.sitecard{display:flex;gap:16px;align-items:center;margin-top:28px;padding:14px;background:#0f0f0f}
+.sitecard .q{width:92px;flex:none;cursor:pointer}
+.sitecard p{margin:0;font-size:14px;color:var(--mute)}
+.sitecard b{display:block;color:var(--ink);font-size:15px}
+.ph-note{color:var(--mute);font-style:normal}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+
+/* link list with QR */
+.links{list-style:none;padding:0;margin:24px 0 0;border-top:1px solid var(--line)}
+.links li{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.q{padding:0;border:0;background:#fff;cursor:pointer}
+.links .q{width:58px;height:58px;flex:none}
+.links .q svg{width:100%;height:100%}
+.links .lt{flex:1;display:grid}
+.links .lt b{font-weight:600}
+.links .lt span{color:var(--mute);font-size:14px;overflow-wrap:anywhere}
+.links .go{flex:none}
+
+footer{border-top:1px solid var(--line);padding-block:28px 96px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;color:var(--mute);font-size:14px}
+footer .logo{color:var(--ink);font-size:20px;max-width:none}
+footer nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin-left:auto}
+footer nav a{min-height:44px;display:inline-flex;align-items:center}
+footer nav a:hover{color:var(--ink)}
+
+/* detail page */
+#detail{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
+.dtop{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px;padding-inline:var(--g);background:rgba(0,0,0,.88);backdrop-filter:blur(8px)}
+.close{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px 0 14px;font-size:15px;font-weight:500;border-radius:999px}
+.close:hover{background:#1a1a1a}
+.close svg{width:22px;height:22px}
+.stage{position:relative;height:min(74vh,780px);min-height:280px;background:#070707}
+.stage>img,.stage>video,.stage>svg,.stage>.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.stage>svg{object-fit:cover}
+.stage .ib{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.55);z-index:2}
+.stage .ib:hover{background:#fff;color:#000}
+.stage .pv{left:12px}.stage .nx{right:12px}
+.stage .ctr{position:absolute;right:16px;bottom:14px;z-index:2;padding:2px 10px;border-radius:999px;background:rgba(0,0,0,.6);font-size:13px;font-variant-numeric:tabular-nums}
+.thumbs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px var(--g) 0;scrollbar-width:thin}
+.thumbs button{flex:none;width:88px;aspect-ratio:1;scroll-snap-align:start;border:2px solid transparent;padding:0;background:#151515;overflow:hidden;position:relative;opacity:.6}
+.thumbs button[aria-current=true]{border-color:#fff;opacity:1}
+.thumbs button:hover{opacity:1}
+.thumbs img,.thumbs video,.thumbs svg{width:100%;height:100%;object-fit:cover}
+.thumbs .tag{top:4px;left:4px;height:22px;padding:0 6px}
+.dbody{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,6vw,96px);padding-block:clamp(32px,5vw,64px)}
+.dbody .meta{margin:0 0 10px;color:var(--mute);font-size:15px}
+.dbody h1{margin:0 0 28px;font-size:clamp(44px,6.6vw,96px);line-height:1.02;font-weight:800;font-stretch:86%;letter-spacing:-.028em;overflow-wrap:anywhere}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 28px;margin:0;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.facts dt{color:var(--mute)}.facts dd{margin:0}
+.desc{margin:0;font-size:17px;line-height:1.75;color:#e2e2e2;white-space:pre-line;max-width:64ch}
+.dbody h3{margin:36px 0 0;font-size:14px;font-weight:500;color:var(--mute)}
+.pageqr{margin-top:28px}
+.next{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding-block:clamp(32px,5vw,64px) clamp(48px,7vw,96px)}
+.next span{color:var(--mute);font-size:15px}
+.next b{display:block;font-size:clamp(36px,6vw,88px);line-height:1.02;font-weight:800;font-stretch:86%;letter-spacing:-.025em;overflow-wrap:anywhere}
+.next:hover b{color:var(--acc)}
+.next svg{width:clamp(36px,5vw,64px);height:auto;flex:none}
+@media(max-width:800px){.dbody{grid-template-columns:minmax(0,1fr)}.stage{height:min(62vh,560px)}}
+
+/* buttons + forms */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;font-size:15px;border-radius:999px;white-space:nowrap}
+.btn:hover{background:#d9d9d9}
+.btn.ghost{background:transparent;color:var(--ink);border-color:#444}
+.btn.ghost:hover{border-color:#fff}
+.btn.danger{background:transparent;color:#ff7a5c;border-color:#5a2a20}
+.btn.danger.arm{background:#c2321a;color:#fff;border-color:#c2321a}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn svg{width:18px;height:18px}
+dialog{border:0;padding:0;background:var(--panel);color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.78)}
+dialog.drawer{margin:0 0 0 auto;height:100dvh;max-height:100dvh;width:min(640px,100vw);display:none;flex-direction:column;overflow:hidden}
+dialog.drawer[open]{display:flex}
+dialog.drawer form{display:flex;flex-direction:column;height:100%;margin:0}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 12px 22px;border-bottom:1px solid var(--line)}
+.dh h2{margin:0;font-size:20px;font-weight:700}
+.dbd{flex:1;overflow-y:auto;padding:20px 22px 28px;display:grid;gap:18px;align-content:start}
+.df{display:flex;flex-wrap:wrap;gap:8px;padding:12px 22px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.df .sp{flex:1}
+.f{display:grid;gap:6px;font-size:14px;color:#bdbdbd}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+input[type=text],input[type=url],input[type=email],input[type=tel],textarea,select{width:100%;min-height:46px;padding:10px 12px;font-size:16px;background:#000;border:1px solid #3a3a3a;color:var(--ink);border-radius:6px}
+input:focus,textarea:focus,select:focus{border-color:#fff;outline:none}
+textarea{min-height:130px;resize:vertical;line-height:1.55}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:10px}
+legend{padding:0;margin-bottom:10px;font-size:14px;color:#bdbdbd}
+.drop{display:grid;place-items:center;gap:4px;padding:22px 16px;border:1px dashed #555;border-radius:8px;text-align:center;cursor:pointer;color:#ddd}
+.drop small{color:var(--mute);font-size:13px}
+.drop.over,.drop:hover{border-color:#fff;background:#151515}
+.drop svg{width:28px;height:28px}
+.mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(134px,1fr));gap:8px}
+.mi{position:relative;aspect-ratio:1;background:#151515;overflow:hidden;border-radius:4px;outline:2px solid transparent}
+.mi.cv{outline-color:var(--acc)}
+.mi img,.mi video{width:100%;height:100%;object-fit:cover}
+.mi .bdg{position:absolute;top:6px;left:6px;padding:1px 8px;border-radius:999px;background:var(--acc);color:#fff;font-size:12px}
+.mi .ctl{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;background:rgba(0,0,0,.78)}
+.mi .ctl button{width:44px;height:40px;border:0;background:none;display:grid;place-items:center}
+.mi .ctl button:hover{color:var(--acc)}
+.mi .ctl svg{width:17px;height:17px}
+.mi .st{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.65);font-size:13px;text-align:center;padding:8px}
+.lrow{display:grid;grid-template-columns:52px minmax(0,1fr) 44px;gap:10px;align-items:center}
+.lrow .in{display:grid;gap:6px}
+.lrow .qm{width:52px;height:52px;background:#1a1a1a;display:grid;place-items:center;color:#555;font-size:11px}
+.lrow .qm svg{width:100%;height:100%}
+.hint{margin:0;color:var(--mute);font-size:13px}
+.err{color:#ff8a70;font-size:14px;margin:0}
+
+/* QR dialog */
+.qrb{padding:22px;display:grid;gap:16px}
+.qrbox{background:#fff;width:min(300px,100%);justify-self:center;aspect-ratio:1}
+.qrbox svg{width:100%;height:100%}
+.qrb .lbl{margin:0;text-align:center;font-weight:600;font-size:18px}
+.qrb .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.qrerr{display:grid;place-items:center;height:100%;color:#000;font-size:14px;padding:12px;text-align:center}
+
+/* admin bar + toast */
+#adminbar{position:fixed;z-index:30;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:2px;padding:5px;background:#fff;color:#000;border-radius:999px;box-shadow:0 10px 40px rgba(0,0,0,.6);max-width:calc(100vw - 20px);overflow-x:auto}
+#adminbar button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:none;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#adminbar button:hover{background:#ececec}
+#adminbar .pri{background:#000;color:#fff}
+#adminbar .pri:hover{background:var(--acc)}
+#adminbar svg{width:18px;height:18px}
+#toast{position:fixed;z-index:60;left:50%;top:76px;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:12px 18px;background:#fff;color:#000;border-radius:10px;font-size:15px;box-shadow:0 8px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s}
+#toast.on{opacity:1}
+@media(max-width:520px){.top nav a{font-size:14px;padding:0 6px}#editBtn{width:44px;padding:0;justify-content:center}#editBtn span{display:none}.cap .view{display:none}.tile .c{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#top" id="logo">Portfolio</a>
+  <nav aria-label="เมนูหลัก">
+    <a href="#work">ผลงาน</a><a href="#about">เกี่ยวกับ</a><a href="#contact">ติดต่อ</a>
+    <button id="editBtn" type="button" aria-pressed="false" aria-label="แก้ไขเว็บ" hidden></button>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero" aria-label="ผลงานเด่น">
+    <div id="slides"><div class="hempty"><h2 id="heroName">Portfolio</h2><p>กำลังโหลดผลงาน…</p></div></div>
+    <div class="hctl" id="hctl" hidden>
+      <div class="bars" id="bars"></div>
+      <span class="num" id="hnum"></span>
+      <button class="ib" id="hPrev" type="button" aria-label="ก่อนหน้า"></button>
+      <button class="ib" id="hNext" type="button" aria-label="ถัดไป"></button>
+    </div>
+  </section>
+
+  <section id="work" class="wrap" aria-labelledby="workH">
+    <div class="bar">
+      <h2 id="workH">ผลงาน<small id="count"></small></h2>
+      <div class="chips" id="chips" role="toolbar" aria-label="กรองตามหมวดหมู่"></div>
+    </div>
+    <div id="note"></div>
+    <div class="grid" id="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+  </section>
+
+  <section id="about" class="about wrap" aria-label="เกี่ยวกับ">
+    <h2 class="big" id="aTag"></h2>
+    <div class="cols">
+      <p class="txt" id="aText"></p>
+      <div class="ct" id="contact"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <a class="logo" href="#top" id="fLogo">Portfolio</a>
+  <span id="fCopy"></span>
+  <nav id="fLinks" aria-label="โซเชียล"></nav>
+</footer>
+
+<div id="detail" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle"></div>
+
+<div id="adminbar" hidden>
+  <button type="button" class="pri" id="abAdd"></button>
+  <button type="button" id="abSet">ตั้งค่าเว็บไซต์</button>
+  <button type="button" id="abQr"></button>
+  <button type="button" id="abDone">เสร็จสิ้น</button>
+</div>
+
+<!-- edit work -->
+<dialog id="ed" class="drawer" aria-labelledby="edH">
+  <form id="edForm" novalidate>
+    <div class="dh"><h2 id="edH">เพิ่มผลงาน</h2><button type="button" class="ib" data-close aria-label="ปิด"></button></div>
+    <div class="dbd">
+      <label class="f">ชื่อผลงาน *<input id="fTitle" type="text" maxlength="120" autocomplete="off"></label>
+      <p class="err" id="fErr" hidden></p>
+      <div class="two">
+        <label class="f">ปี<input id="fYear" type="text" inputmode="numeric" maxlength="12" autocomplete="off"></label>
+        <label class="f">หมวดหมู่<input id="fCat" type="text" list="cats" maxlength="40" placeholder="เช่น ภาพยนตร์, ภาพถ่าย" autocomplete="off"></label>
+      </div>
+      <div class="two">
+        <label class="f">ลูกค้า / โปรเจกต์<input id="fClient" type="text" maxlength="80" autocomplete="off"></label>
+        <label class="f">บทบาทของคุณ<input id="fRole" type="text" maxlength="80" placeholder="เช่น ผู้กำกับ, ช่างภาพ" autocomplete="off"></label>
+      </div>
+      <label class="f">รายละเอียด<textarea id="fDesc" maxlength="4000"></textarea></label>
+      <label class="chk"><input id="fFeat" type="checkbox"> แสดงเป็นไฮไลต์ในภาพใหญ่หน้าแรก</label>
+      <fieldset>
+        <legend>รูปภาพและวิดีโอ</legend>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="เลือกไฟล์รูปหรือวิดีโอ"></div>
+        <input id="fFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" multiple hidden>
+        <div class="mlist" id="mlist"></div>
+        <p class="hint">กดดาวเพื่อเลือกภาพปก · ลูกศรเพื่อจัดลำดับ · รูปใหญ่จะถูกย่ออัตโนมัติ</p>
+      </fieldset>
+      <fieldset>
+        <legend>ลิงก์ (สร้าง QR Code ให้อัตโนมัติ)</legend>
+        <div id="llist" style="display:grid;gap:12px"></div>
+        <div><button type="button" class="btn ghost" id="addLink"></button></div>
+        <p class="hint">เช่น ลิงก์ YouTube, Vimeo, Behance, Google Drive หรือหน้าสินค้า</p>
+      </fieldset>
+    </div>
+    <div class="df">
+      <button type="button" class="btn danger" id="edDel">ลบผลงาน</button>
+      <span class="sp"></span>
+      <button type="button" class="btn ghost" data-close>ยกเลิก</button>
+      <button type="submit" class="btn" id="edSave">บันทึก</button>
+    </div>
+  </form>
+</dialog>
+<datalist id="cats"></datalist>
+
+<!-- settings -->
+<dialog id="sd" class="drawer" aria-labelledby="sdH">
+  <form id="sdForm" novalidate>
+    <div class="dh"><h2 id="sdH">ตั้งค่าเว็บไซต์</h2><button type="button" class="ib" data-close aria-label="ปิด"></button></div>
+    <div class="dbd">
+      <label class="f">ชื่อเว็บไซต์ / ชื่อของคุณ (โลโก้)<input id="sName" type="text" maxlength="40" autocomplete="off"></label>
+      <label class="f">ข้อความหลักในส่วน About<input id="sTag" type="text" maxlength="160" autocomplete="off"></label>
+      <label class="f">แนะนำตัว<textarea id="sAbout" maxlength="3000"></textarea></label>
+      <div class="two">
+        <label class="f">อีเมล<input id="sEmail" type="email" maxlength="120" autocomplete="off"></label>
+        <label class="f">เบอร์โทร<input id="sPhone" type="tel" maxlength="40" autocomplete="off"></label>
+      </div>
+      <fieldset>
+        <legend>ลิงก์โซเชียล / ช่องทางติดต่อ</legend>
+        <div id="slist" style="display:grid;gap:12px"></div>
+        <div><button type="button" class="btn ghost" id="sAddLink"></button></div>
+      </fieldset>
+      <label class="f">ลิงก์ของเว็บไซต์นี้ (ใช้ทำ QR ของเว็บและของแต่ละผลงาน)<input id="sSite" type="url" maxlength="300" placeholder="https://claude.ai/..." autocomplete="off"></label>
+      <label class="f">สัดส่วนภาพในกริด
+        <select id="sRatio">
+          <option value="4/5">โปสเตอร์ 4:5</option>
+          <option value="2/3">โปสเตอร์สูง 2:3</option>
+          <option value="1/1">สี่เหลี่ยมจัตุรัส 1:1</option>
+          <option value="16/9">แนวนอน 16:9</option>
+        </select>
+      </label>
+    </div>
+    <div class="df"><span class="sp"></span><button type="button" class="btn ghost" data-close>ยกเลิก</button><button type="submit" class="btn" id="sdSave">บันทึก</button></div>
+  </form>
+</dialog>
+
+<!-- QR -->
+<dialog id="qd" aria-labelledby="qdH">
+  <div class="dh"><h2 id="qdH">QR Code</h2><button type="button" class="ib" data-close aria-label="ปิด"></button></div>
+  <div class="qrb">
+    <div class="qrbox" id="qBox"></div>
+    <p class="lbl" id="qLbl"></p>
+    <label class="f" id="qLblWrap" hidden>ชื่อ (พิมพ์ใต้ QR ในไฟล์ PNG)<input id="qLblIn" type="text" maxlength="40" autocomplete="off"></label>
+    <label class="f">ลิงก์<input id="qUrl" type="url" placeholder="https://" autocomplete="off"></label>
+    <div class="row">
+      <button type="button" class="btn" id="qCopy">คัดลอกลิงก์</button>
+      <button type="button" class="btn ghost" id="qPng" hidden>ดาวน์โหลด PNG</button>
+      <button type="button" class="btn ghost" id="qSvg" hidden>SVG</button>
+      <a class="btn ghost" id="qOpen" href="#" target="_blank" rel="noopener noreferrer">เปิดลิงก์</a>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okUrl = u => /^https?:\/\/[^\s<>"']+\.[^\s<>"']+$/i.test(String(u || '').trim());
+const okId = id => /^[A-Za-z0-9_-]{1,64}$/.test(String(id || ''));
+const src = id => okId(id) ? '/_blob/' + id : '';
+const rm = matchMedia('(prefers-reduced-motion: reduce)');
+const newId = () => 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const use = n => (window.claude?.use ? Promise.resolve(window.claude.use(n)) : Promise.resolve(null)).catch(() => null);
+
+const I = {
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  l: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+  r: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+  arr: '<svg viewBox="0 0 64 32" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M2 16h58M46 3l14 13-14 13"/></svg>',
+  play: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>',
+  img: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 16l5-5 5 5 3-3 5 5"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+  star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
+  starF: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
+  del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>',
+  qr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3M14 21h2M21 14v2"/></svg>',
+  up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>',
+  ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>'
+};
+
+/* ---------- sample layout (shown only while the database has no works; never saved) ---------- */
+const PAL = [
+  ['#0d1b3d', '#f08a5d', '#ffd59e'], ['#0f3b3a', '#7fb7a4', '#f2e8cf'], ['#2b0b19', '#c81d3a', '#ffb4a2'],
+  ['#121212', '#5c5c5c', '#e9e4da'], ['#16233f', '#4f86c6', '#d4e9ff'], ['#2e2416', '#c39a35', '#f4e6bf']
+];
+let gid = 0;
+function art(i) {
+  const [a, b, c] = PAL[i % PAL.length], k = i % 4, g = 'g' + (gid++), h = 'h' + gid;
+  let s = '';
+  if (k === 0) {
+    s = `<circle cx="500" cy="540" r="170" fill="${c}"/><rect y="600" width="1000" height="400" fill="${a}"/>` +
+      [0, 1, 2, 3, 4].map(n => `<rect x="${380 + n * 18}" y="${625 + n * 34}" width="${240 - n * 36}" height="6" fill="${c}" opacity="${.7 - n * .12}"/>`).join('') +
+      `<rect y="598" width="1000" height="3" fill="${c}" opacity=".5"/>`;
+  } else if (k === 1) {
+    s = `<rect y="720" width="1000" height="280" fill="${a}" opacity=".85"/><path d="M300 780V430a200 200 0 0 1 400 0v350z" fill="url(#${h})"/>` +
+      `<ellipse cx="500" cy="790" rx="240" ry="16" fill="#000" opacity=".35"/><circle cx="500" cy="628" r="20" fill="${a}"/><path d="M478 780l6-128h32l6 128z" fill="${a}"/>`;
+  } else if (k === 2) {
+    s = `<circle cx="660" cy="330" r="70" fill="${c}" opacity=".9"/>` +
+      [[560, .45], [640, .65], [720, .85], [800, 1]].map(([y, o], n) => `<path d="M0 ${y}L${180 + n * 60} ${y - 160 + n * 20}L${420 + n * 40} ${y - 40}L${640 - n * 30} ${y - 210 + n * 30}L1000 ${y - 60}V1000H0z" fill="${a}" opacity="${o}"/>`).join('');
+  } else {
+    s = [[120, 420], [250, 300], [380, 470], [500, 250], [640, 380], [770, 330]].map(([x, y], n) =>
+      `<rect x="${x}" y="${y}" width="110" height="${1000 - y}" fill="${a}"/>` +
+      [0, 1, 2, 3, 4, 5].map(r => [0, 1].map(cc => ((n + r + cc) % 3) ? `<rect x="${x + 22 + cc * 42}" y="${y + 30 + r * 70}" width="24" height="30" fill="${c}" opacity="${.35 + ((n * 7 + r * 3 + cc) % 5) / 8}"/>` : '').join('')).join('')
+    ).join('') + `<circle cx="830" cy="190" r="46" fill="${c}"/>`;
+  }
+  return `<svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><linearGradient id="${h}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="1000" height="1000" fill="url(#${g})"/>${s}</svg>`;
+}
+const SAMPLE = [
+  ['Saltwater', '2026', 'ภาพยนตร์', 'หนังสั้น', 'ผู้กำกับ', 'ตัวอย่างคำอธิบาย: เรื่องราวของครอบครัวชาวประมงในเช้าวันสุดท้ายก่อนย้ายเข้าเมือง ถ่ายทำด้วยแสงธรรมชาติทั้งหมดตลอดสามวัน', true, 0],
+  ['Night Bus', '2026', 'ภาพถ่าย', 'ซีรีส์ภาพถ่าย', 'ช่างภาพ', 'ตัวอย่างคำอธิบาย: ภาพถ่ายผู้โดยสารรถเมล์สายสุดท้าย 40 ภาพ บันทึกระหว่างเที่ยงคืนถึงตีสอง', true, 3],
+  ['The Doorway', '2025', 'แบรนดิ้ง', 'ร้านกาแฟอิสระ', 'อาร์ตไดเรกเตอร์', 'ตัวอย่างคำอธิบาย: อัตลักษณ์แบรนด์ ป้าย และบรรจุภัณฑ์ ที่ตั้งต้นจากประตูโค้งของตึกเก่า', true, 1],
+  ['Low Ridge', '2025', 'โมชันกราฟิก', 'มิวสิกวิดีโอ', 'ตัดต่อ', 'ตัวอย่างคำอธิบาย: มิวสิกวิดีโอแอนิเมชันเลเยอร์ภูเขา ตัดต่อตามจังหวะกลองทีละเฟรม', false, 2],
+  ['Ember', '2024', 'ภาพยนตร์', 'สารคดี', 'ผู้กำกับภาพ', 'ตัวอย่างคำอธิบาย: สารคดีเกี่ยวกับโรงหล่อทองเหลืองที่เหลืออยู่แห่งสุดท้ายในย่านเก่า', false, 4],
+  ['Glasshouse', '2024', 'ภาพถ่าย', 'นิตยสาร', 'ช่างภาพ', 'ตัวอย่างคำอธิบาย: ภาพแฟชันในเรือนกระจกร้าง ใช้แสงเช้าลอดผ่านกระจกฝ้า', false, 5]
+].map(([title, year, category, client, role, desc, featured, a], n) => ({
+  id: 'sample-' + (n + 1), title, year, category, client, role, desc, featured, art: a, frames: [a, (a + 2) % 6, (a + 4) % 6],
+  links: [{label: 'ดูผลงานออนไลน์', url: 'https://example.com/' + title.toLowerCase().replace(/\s+/g, '-')}]
+}));
+const SAMPLE_SET = {tagline: 'ภาพยนตร์ ภาพถ่าย และงานออกแบบ ที่เล่าเรื่องผ่านภาพ', about: 'ข้อความแนะนำตัวตัวอย่าง: เล่าว่าคุณเป็นใคร ทำงานแบบไหน และอยากร่วมงานกับใคร แก้ข้อความนี้ได้ในปุ่ม "ตั้งค่าเว็บไซต์"', email: 'hello@example.com'};
+
+/* ---------- state ---------- */
+const S = {works: [], settings: {}, loaded: false, filter: '*', edit: false, can: false, db: null, assets: null, dl: null, cur: null, mi: 0, slide: 0, draft: null, sdraft: null, restore: null};
+const DEF = {name: 'Portfolio', tagline: '', about: '', email: '', phone: '', links: [], siteUrl: '', ratio: '4/5'};
+const sample = () => S.loaded && !S.nodb && !S.works.length;
+const st = () => ({...DEF, ...(sample() && !S.settingsSet ? SAMPLE_SET : {}), ...S.settings});
+const items = () => sample() ? SAMPLE : S.nodb ? [] : [...S.works].sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || String(b.created || '').localeCompare(String(a.created || '')));
+const media = w => w.art != null ? w.frames.map(f => ({art: f})) : (w.media || []).filter(m => okId(m.id));
+const coverIdx = w => Math.max(0, media(w).findIndex(m => m.id && m.id === w.cover));
+const feat = () => { const all = items(), f = all.filter(w => w.featured); return (f.length ? f : all).slice(0, 6); };
+
+function mEl(m, w, mode) {
+  if (!m) return `<div class="ph" aria-hidden="true">${esc((w?.title || '·').slice(0, 2))}</div>`;
+  if (m.art != null) return art(m.art);
+  if (m.type === 'video') {
+    const auto = mode === 'hero' && !rm.matches ? ' autoplay' : '';
+    return mode === 'stage' ? `<video src="${src(m.id)}" controls playsinline preload="metadata"></video>`
+      : `<video src="${src(m.id)}#t=0.1" muted loop playsinline preload="metadata"${auto} aria-hidden="true"></video>`;
+  }
+  return `<img src="${src(m.id)}" alt="${mode === 'thumb' ? '' : esc(w?.title || '')}"${mode === 'hero' || mode === 'stage' ? '' : ' loading="lazy"'} decoding="async">`;
+}
+
+/* ---------- QR ---------- */
+function qrM(text) {
+  if (!window.qrcode || !text) return null;
+  try {
+    if (qrcode.stringToBytesFuncs?.['UTF-8']) qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+    const q = qrcode(0, 'M'); q.addData(text); q.make();
+    return {n: q.getModuleCount(), d: (r, c) => q.isDark(r, c)};
+  } catch (e) { return null; }
+}
+function qrSvg(text) {
+  const m = qrM(text);
+  if (!m) return `<div class="qrerr">${window.qrcode ? 'ลิงก์ยาวเกินไปสำหรับ QR' : 'กำลังโหลดตัวสร้าง QR…'}</div>`;
+  const q = 4, s = m.n + q * 2; let p = '';
+  for (let r = 0; r < m.n; r++) for (let c = 0; c < m.n; c++) if (m.d(r, c)) p += `M${c + q} ${r + q}h1v1h-1z`;
+  return `<svg viewBox="0 0 ${s} ${s}" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="${s}" height="${s}" fill="#fff"/><path d="${p}" fill="#000"/></svg>`;
+}
+function qrPng(text, label) {
+  const m = qrM(text); if (!m) return Promise.resolve(null);
+  const sc = 16, q = 4, s = (m.n + q * 2) * sc, lh = label ? 72 : 0, cv = document.createElement('canvas');
+  cv.width = s; cv.height = s + lh;
+  const x = cv.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.fillStyle = '#000';
+  for (let r = 0; r < m.n; r++) for (let c = 0; c < m.n; c++) if (m.d(r, c)) x.fillRect((c + q) * sc, (r + q) * sc, sc, sc);
+  if (label) { x.font = '600 30px Archivo, Anuphan, sans-serif'; x.textAlign = 'center'; x.fillText(label.slice(0, 40), s / 2, s + 30); }
+  return new Promise(r => cv.toBlob(r, 'image/png'));
+}
+const slug = s => (String(s || 'qr').toLowerCase().replace(/[^a-z0-9\u0E00-\u0E7F]+/g, '-').replace(/^-|-$/g, '') || 'qr').slice(0, 40);
+
+/* ---------- toast ---------- */
+let tt;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3800); }
+
+/* ---------- chrome: logo, about, contact, footer ---------- */
+function renderChrome() {
+  const s = st();
+  document.documentElement.style.setProperty('--ar', /^(4\/5|2\/3|1\/1|16\/9)$/.test(s.ratio) ? s.ratio : '4/5');
+  for (const id of ['#logo', '#fLogo']) $(id).textContent = s.name || 'Portfolio';
+  const hn = $('#heroName'); if (hn) hn.textContent = s.name || 'Portfolio';
+  $('#fCopy').textContent = '© ' + new Date().getFullYear() + ' ' + (s.name || '');
+  const links = (s.links || []).filter(l => okUrl(l.url));
+  const has = s.tagline || s.about || s.email || s.phone || links.length || okUrl(s.siteUrl);
+  $('#about').hidden = !has && !S.edit;
+  $('#aTag').textContent = s.tagline || (S.edit ? 'ยังไม่มีข้อความหลัก' : '');
+  $('#aText').innerHTML = s.about ? esc(s.about) : (S.edit ? '<em class="ph-note">ยังไม่มีข้อความแนะนำตัว — กด "ตั้งค่าเว็บไซต์" ด้านล่างเพื่อเพิ่ม</em>' : '');
+  let h = '<h3>ติดต่อ</h3>';
+  if (s.email) h += `<a class="mail" href="mailto:${esc(s.email)}">${esc(s.email)}</a>`;
+  if (s.phone) h += `<p class="ph2">${esc(s.phone)}</p>`;
+  if (links.length) h += `<ul class="links">${links.map((l, i) => linkRow(l, 's' + i)).join('')}</ul>`;
+  if (okUrl(s.siteUrl)) h += `<div class="sitecard"><button class="q" type="button" data-qr="${esc(s.siteUrl)}" data-lbl="${esc(s.name)}" aria-label="QR ของเว็บไซต์">${qrSvg(s.siteUrl)}</button><p><b>สแกนเพื่อเปิดเว็บไซต์</b>${esc(s.siteUrl)}</p></div>`;
+  if (!s.email && !s.phone && !links.length && S.edit) h += '<p class="ph-note">ยังไม่มีช่องทางติดต่อ</p>';
+  $('#contact').innerHTML = h;
+  $('#fLinks').innerHTML = links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label || host(l.url))}</a>`).join('');
+}
+const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } };
+function linkRow(l, key) {
+  return `<li><button class="q" type="button" data-qr="${esc(l.url)}" data-lbl="${esc(l.label || '')}" aria-label="ดู QR ของ ${esc(l.label || host(l.url))}">${qrSvg(l.url)}</button>` +
+    `<span class="lt"><b>${esc(l.label || host(l.url))}</b><span>${esc(l.url)}</span></span>` +
+    `<a class="ib go" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" aria-label="เปิดลิงก์">${I.ext}</a></li>`;
+}
+
+/* ---------- hero ---------- */
+let heroSig = '';
+function renderHero() {
+  if (!S.loaded) return;
+  const list = feat();
+  const sig = JSON.stringify(list.map(w => [w.id, w.title, w.year, w.category, media(w)[coverIdx(w)]?.id ?? w.art]));
+  if (sig === heroSig) return;
+  heroSig = sig;
+  S.slide = Math.min(S.slide, Math.max(0, list.length - 1));
+  $('#slides').innerHTML = list.length ? list.map((w, i) =>
+    `<a class="slide${i === S.slide ? ' on' : ''}" href="#work-${esc(w.id)}" ${i === S.slide ? '' : 'tabindex="-1" aria-hidden="true"'}>${mEl(media(w)[coverIdx(w)], w, 'hero')}` +
+    `<div class="cap"><div><p class="meta">${esc([w.category, w.year].filter(Boolean).join(' · '))}</p><h2>${esc(w.title || 'ไม่มีชื่อ')}</h2></div><span class="view">ดูผลงาน</span></div></a>`).join('')
+    : `<div class="hempty"><h2 id="heroName">${esc(st().name)}</h2><p>${S.edit ? 'ยังไม่มีผลงาน — กด "เพิ่มผลงาน" ด้านล่าง' : 'ผลงานกำลังจะมาเร็วๆ นี้'}</p></div>`;
+  $('#hctl').hidden = list.length < 2;
+  $('#bars').innerHTML = list.map((w, i) => `<button type="button" data-go="${i}" aria-label="${esc(w.title)}"></button>`).join('');
+  go(S.slide);
+}
+function go(n) {
+  const sl = $$('.slide'); if (!sl.length) return;
+  S.slide = (n + sl.length) % sl.length;
+  sl.forEach((e, i) => {
+    const on = i === S.slide; e.classList.toggle('on', on);
+    on ? (e.removeAttribute('tabindex'), e.removeAttribute('aria-hidden')) : (e.tabIndex = -1, e.setAttribute('aria-hidden', 'true'));
+    const v = e.querySelector('video'); if (v) on && !rm.matches ? v.play().catch(() => {}) : v.pause();
+  });
+  $$('#bars button').forEach((b, i) => b.setAttribute('aria-current', i === S.slide));
+  $('#hnum').textContent = `${S.slide + 1} / ${sl.length}`;
+}
+let heroHold = false;
+$('.hero').addEventListener('pointerenter', () => heroHold = true);
+$('.hero').addEventListener('pointerleave', () => heroHold = false);
+$('.hero').addEventListener('focusin', () => heroHold = true);
+$('.hero').addEventListener('focusout', () => heroHold = false);
+setInterval(() => { if (!rm.matches && !heroHold && !S.cur && document.visibilityState === 'visible') go(S.slide + 1); }, 7000);
+$('#hPrev').innerHTML = I.l; $('#hNext').innerHTML = I.r;
+$('#hPrev').onclick = () => go(S.slide - 1);
+$('#hNext').onclick = () => go(S.slide + 1);
+$('#bars').onclick = e => { const b = e.target.closest('[data-go]'); if (b) go(+b.dataset.go); };
+
+/* ---------- grid ---------- */
+function renderGrid() {
+  if (!S.loaded) { if (S.wait) $('#note').innerHTML = `<p class="note">${S.wait}</p>`; return; }
+  const all = items();
+  const cats = [...new Set(all.map(w => (w.category || '').trim()).filter(Boolean))];
+  if (S.filter !== '*' && !cats.includes(S.filter)) S.filter = '*';
+  $('#chips').innerHTML = cats.length > 1 ? ['*', ...cats].map(c => `<button type="button" class="chip" data-f="${esc(c)}" aria-pressed="${c === S.filter}">${c === '*' ? 'ทั้งหมด' : esc(c)}</button>`).join('') : '';
+  $('#cats').innerHTML = cats.map(c => `<option value="${esc(c)}">`).join('');
+  const list = all.filter(w => S.filter === '*' || (w.category || '').trim() === S.filter);
+  $('#count').textContent = list.length ? String(list.length) : '';
+  $('#note').innerHTML = S.nodb ? '<p class="note">เข้าสู่ระบบ Claude เพื่อดูผลงานในหน้านี้</p>' : S.wait ? `<p class="note">${S.wait}</p>` : sample() ? `<p class="note"><span>ตัวอย่างเลย์เอาต์ — ผลงานตัวอย่างเหล่านี้ไม่ได้ถูกบันทึก และจะหายไปทันทีเมื่อเพิ่มผลงานจริงชิ้นแรก</span>${S.can ? `<button type="button" class="btn" data-act="add">${I.plus}เพิ่มผลงานแรก</button>` : ''}</p>` : '';
+  const ed = S.edit && !sample();
+  $('#grid').innerHTML = (S.edit ? `<button type="button" class="addtile" data-act="add">${I.plus}เพิ่มผลงาน</button>` : '') + list.map(w => {
+    const ms = media(w), c = ms[coverIdx(w)], vids = ms.filter(m => m.type === 'video').length;
+    return `<article class="tile" data-id="${esc(w.id)}"><a href="#work-${esc(w.id)}"><div class="m">${mEl(c, w, 'tile')}` +
+      (c?.type === 'video' ? `<span class="tag">${I.play}วิดีโอ</span>` : ms.length > 1 ? `<span class="tag">${ms.length} ${vids ? 'ไฟล์' : 'ภาพ'}</span>` : '') +
+      `</div><div class="t"><h3>${esc(w.title || 'ไม่มีชื่อ')}</h3><span class="k">${esc(w.year || '')}</span></div><div class="c">${esc(w.category || '')}</div></a>` +
+      (ed ? `<div class="tools"><button type="button" data-act="edit" data-id="${esc(w.id)}" aria-label="แก้ไข ${esc(w.title)}">${I.edit}</button><button type="button" data-act="mv" data-d="-1" data-id="${esc(w.id)}" aria-label="เลื่อนไปก่อนหน้า">${I.l}</button><button type="button" data-act="mv" data-d="1" data-id="${esc(w.id)}" aria-label="เลื่อนไปถัดไป">${I.r}</button></div>` : '') +
+      `</article>`;
+  }).join('');
+  for (const v of $$('#grid video')) {
+    const t = v.closest('.tile');
+    t.addEventListener('pointerenter', () => { if (!rm.matches) v.play().catch(() => {}); });
+    t.addEventListener('pointerleave', () => v.pause());
+  }
+}
+$('#chips').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { S.filter = b.dataset.f; renderGrid(); } };
+
+function render() { renderChrome(); renderHero(); renderGrid(); if (S.cur) openDetail(S.cur, true); }
+
+/* ---------- detail page ---------- */
+function openDetail(id, keep) {
+  const all = items(), w = all.find(x => x.id === id), d = $('#detail');
+  if (!w) { if (S.loaded) closeDetail(); else S.cur = id; return; }
+  if (S.cur !== id) S.mi = 0;
+  S.cur = id;
+  const ms = media(w), s = st(), nx = all[(all.indexOf(w) + 1) % all.length];
+  S.mi = Math.min(S.mi, Math.max(0, ms.length - 1));
+  const facts = [['ปี', w.year], ['หมวดหมู่', w.category], ['ลูกค้า', w.client], ['บทบาท', w.role]].filter(f => f[1]);
+  const links = (w.links || []).filter(l => okUrl(l.url));
+  const pageUrl = okUrl(s.siteUrl) && !sample() ? s.siteUrl.replace(/#.*$/, '') + '#work-' + w.id : '';
+  d.innerHTML = `<div class="dtop"><a class="logo" href="#work">${esc(s.name)}</a><span style="display:flex;gap:6px;align-items:center">` +
+    (S.edit && !sample() ? `<button type="button" class="btn ghost" data-act="edit" data-id="${esc(w.id)}">${I.edit}แก้ไข</button>` : '') +
+    `<a class="close" href="#work" id="dClose">ปิด ${I.x}</a></span></div>` +
+    `<div class="stage" id="stage"></div>` +
+    (ms.length > 1 ? `<div class="thumbs" id="thumbs">${ms.map((m, i) => `<button type="button" data-mi="${i}" aria-label="สื่อที่ ${i + 1}">${mEl(m, w, 'thumb')}${m.type === 'video' ? `<span class="tag">${I.play}</span>` : ''}</button>`).join('')}</div>` : '') +
+    `<div class="dbody wrap"><div><p class="meta">${esc([w.category, w.year].filter(Boolean).join(' · '))}</p><h1 id="dTitle">${esc(w.title || 'ไม่มีชื่อ')}</h1>` +
+    (facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : '') + `</div>` +
+    `<div>${w.desc ? `<p class="desc">${esc(w.desc)}</p>` : ''}` +
+    (links.length ? `<h3>ลิงก์</h3><ul class="links">${links.map((l, i) => linkRow(l, 'l' + i)).join('')}</ul>` : '') +
+    (pageUrl ? `<div class="pageqr"><button type="button" class="btn ghost" data-qr="${esc(pageUrl)}" data-lbl="${esc(w.title)}">${I.qr}QR ของผลงานนี้</button></div>` : '') +
+    `</div></div>` +
+    (nx && nx !== w ? `<a class="next wrap" href="#work-${esc(nx.id)}"><div><span>ผลงานถัดไป</span><b>${esc(nx.title || 'ไม่มีชื่อ')}</b></div>${I.arr}</a>` : '');
+  showMedia(S.mi);
+  if (d.hidden) { S.y = scrollY; d.hidden = false; document.body.style.overflow = 'hidden'; d.scrollTop = 0; if (!keep) $('#dClose').focus({preventScroll: true}); }
+}
+function showMedia(i) {
+  const w = items().find(x => x.id === S.cur); if (!w) return;
+  const ms = media(w); if (ms.length) S.mi = (i + ms.length) % ms.length;
+  const old = $('#stage video'); if (old) old.pause();
+  $('#stage').innerHTML = mEl(ms[S.mi], w, 'stage') + (ms.length > 1 ? `<button type="button" class="ib pv" data-mv="-1" aria-label="ก่อนหน้า">${I.l}</button><button type="button" class="ib nx" data-mv="1" aria-label="ถัดไป">${I.r}</button><span class="ctr">${S.mi + 1} / ${ms.length}</span>` : '');
+  $$('#thumbs button').forEach((b, k) => b.setAttribute('aria-current', k === S.mi));
+  const cur = $(`#thumbs [data-mi="${S.mi}"]`); if (cur) cur.scrollIntoView({block: 'nearest', inline: 'nearest', behavior: rm.matches ? 'auto' : 'smooth'});
+}
+function closeDetail() {
+  S.cur = null; const d = $('#detail');
+  if (!d.hidden) { d.querySelectorAll('video').forEach(v => v.pause()); d.hidden = true; d.innerHTML = ''; document.body.style.overflow = ''; }
+}
+$('#detail').addEventListener('click', e => {
+  const t = e.target.closest('[data-mi],[data-mv]'); if (!t) return;
+  t.dataset.mi != null ? showMedia(+t.dataset.mi) : showMedia(S.mi + +t.dataset.mv);
+});
+addEventListener('keydown', e => {
+  if (!S.cur || $('dialog[open]') || /INPUT|TEXTAREA|SELECT|VIDEO/.test(document.activeElement?.tagName)) return;
+  if (e.key === 'Escape') location.hash = 'work';
+  else if (e.key === 'ArrowRight') showMedia(S.mi + 1);
+  else if (e.key === 'ArrowLeft') showMedia(S.mi - 1);
+});
+
+/* ---------- routing (#work-<id>) ---------- */
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h.startsWith('work-') && okId(h.slice(5))) openDetail(h.slice(5));
+  else { const was = S.cur; closeDetail(); if (was && h === 'work') scrollTo(0, S.y || 0); }
+}
+addEventListener('hashchange', route);
+
+/* ---------- QR dialog ---------- */
+let qState = {url: '', label: '', tool: false};
+function openQr(url, label, tool) {
+  qState = {url: url || '', label: label || '', tool: !!tool};
+  $('#qUrl').value = qState.url; $('#qUrl').readOnly = !tool;
+  $('#qLblIn').value = qState.label; $('#qLblWrap').hidden = !tool;
+  $('#qdH').textContent = tool ? 'สร้าง QR จากลิงก์' : 'QR Code';
+  drawQr(); openDlg('#qd');
+  if (tool) $('#qUrl').focus();
+}
+function drawQr() {
+  const u = qState.url.trim(), ok = okUrl(u);
+  $('#qBox').innerHTML = ok ? qrSvg(u) : '<div class="qrerr">วางลิงก์ที่ขึ้นต้นด้วย https://</div>';
+  $('#qLbl').textContent = qState.label || (ok ? host(u) : '');
+  for (const b of ['#qCopy', '#qPng', '#qSvg']) $(b).disabled = !ok;
+  $('#qOpen').href = ok ? u : '#'; $('#qOpen').hidden = !ok;
+}
+$('#qUrl').addEventListener('input', e => { qState.url = e.target.value; drawQr(); });
+$('#qLblIn').addEventListener('input', e => { qState.label = e.target.value; drawQr(); });
+$('#qCopy').onclick = async () => {
+  try { await navigator.clipboard.writeText(qState.url.trim()); toast('คัดลอกลิงก์แล้ว'); }
+  catch (e) { $('#qUrl').readOnly = false; $('#qUrl').select(); toast('กด Ctrl/⌘+C เพื่อคัดลอก'); }
+};
+$('#qPng').onclick = async () => {
+  const b = await qrPng(qState.url.trim(), qState.label.trim()); if (!b || !S.dl) return;
+  try { await S.dl.save({filename: 'qr-' + slug(qState.label || host(qState.url)) + '.png', data: b}); }
+  catch (e) { if (e?.code !== 'declined') toast('ดาวน์โหลดไม่สำเร็จ'); }
+};
+$('#qSvg').onclick = async () => {
+  if (!S.dl) return;
+  try { await S.dl.save({filename: 'qr-' + slug(qState.label || host(qState.url)) + '.svg', data: qrSvg(qState.url.trim()).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" ')}); }
+  catch (e) { if (e?.code !== 'declined') toast('ดาวน์โหลดไม่สำเร็จ'); }
+};
+
+/* ---------- dialogs ---------- */
+function openDlg(sel) { const d = $(sel); if (!d.open) d.showModal(); }
+for (const d of $$('dialog')) {
+  d.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeDlg(d); else if (e.target === d && d.id === 'qd') d.close(); });
+  d.addEventListener('cancel', e => { e.preventDefault(); closeDlg(d); });
+}
+function closeDlg(d) {
+  if (d.id === 'ed') cancelEdit(); else if (d.id === 'sd') { S.sdraft = null; d.close(); } else d.close();
+}
+for (const b of $$('[data-close].ib')) b.innerHTML = I.x;
+
+/* ---------- global clicks ---------- */
+document.addEventListener('click', e => {
+  const q = e.target.closest('[data-qr]');
+  if (q) { e.preventDefault(); openQr(q.dataset.qr, q.dataset.lbl); return; }
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  if (a.dataset.act === 'add') openEdit(null);
+  else if (a.dataset.act === 'edit') openEdit(a.dataset.id);
+  else if (a.dataset.act === 'mv') move(a.dataset.id, +a.dataset.d);
+});
+
+/* ---------- edit mode ---------- */
+$('#abAdd').innerHTML = I.plus + 'เพิ่มผลงาน';
+$('#editBtn').innerHTML = I.edit + '<span>แก้ไขเว็บ</span>';
+$('#abQr').innerHTML = I.qr + 'สร้าง QR';
+$('#addLink').innerHTML = I.plus + 'เพิ่มลิงก์';
+$('#sAddLink').innerHTML = I.plus + 'เพิ่มลิงก์';
+$('#drop').innerHTML = I.up + '<span>ลากไฟล์มาวางที่นี่ หรือคลิกเพื่อเลือก</span><small>JPG, PNG, WebP, GIF, MP4, WebM · ไฟล์ละไม่เกิน 32 MB</small>';
+function setEdit(on) {
+  S.edit = on && S.can;
+  $('#editBtn').setAttribute('aria-pressed', S.edit); $('#editBtn').innerHTML = I.edit + `<span>${S.edit ? 'กำลังแก้ไข' : 'แก้ไขเว็บ'}</span>`;
+  $('#adminbar').hidden = !S.edit;
+  heroSig = ''; render();
+}
+$('#editBtn').onclick = () => setEdit(!S.edit);
+$('#abDone').onclick = () => setEdit(false);
+$('#abAdd').onclick = () => openEdit(null);
+$('#abSet').onclick = () => openSettings();
+$('#abQr').onclick = () => openQr('', '', true);
+
+async function move(id, dir) {
+  if (!S.db) return;
+  const list = items(), i = list.findIndex(w => w.id === id), j = i + dir;
+  if (i < 0 || j < 0 || j >= list.length) return;
+  [list[i], list[j]] = [list[j], list[i]];
+  const changes = list.map((w, k) => [w, k * 10]).filter(([w, o]) => w.order !== o);
+  for (const [w, o] of changes) { const x = S.works.find(v => v.id === w.id); if (x) x.order = o; }
+  renderGrid(); heroSig = ''; renderHero();
+  try { for (const [w, o] of changes) await S.db.collection('works').doc(w.id).update({order: o}); }
+  catch (e) { toast(dbMsg(e)); }
+}
+const dbMsg = e => e?.code === 'quota_exceeded' ? 'พื้นที่ฐานข้อมูลเต็ม ลบผลงานบางชิ้นก่อน' : e?.code === 'invalid_argument' ? 'คุณไม่มีสิทธิ์แก้ไขเว็บนี้' : 'บันทึกไม่สำเร็จ ลองอีกครั้ง';
+
+/* ---------- edit work form ---------- */
+const F = {fTitle: 'title', fYear: 'year', fCat: 'category', fClient: 'client', fRole: 'role', fDesc: 'desc'};
+function openEdit(id, restored) {
+  if (!S.can) return;
+  const w = id ? S.works.find(x => x.id === id) : null;
+  if (id && !w && !restored) return;
+  S.draft = restored || {
+    id: w?.id || null, title: w?.title || '', year: w?.year || String(new Date().getFullYear()), category: w?.category || '', client: w?.client || '',
+    role: w?.role || '', desc: w?.desc || '', featured: !!w?.featured, media: (w?.media || []).filter(m => okId(m.id)).map(m => ({id: m.id, type: m.type})),
+    cover: w?.cover || '', links: (w?.links || []).map(l => ({label: l.label || '', url: l.url || ''})), order: w?.order, created: w?.created, nw: [], rmv: []
+  };
+  if (!S.draft.links.length) S.draft.links.push({label: '', url: ''});
+  const d = S.draft;
+  for (const [k, f] of Object.entries(F)) $('#' + k).value = d[f] || '';
+  $('#fFeat').checked = !!d.featured;
+  $('#edH').textContent = d.id ? 'แก้ไขผลงาน' : 'เพิ่มผลงาน';
+  $('#edDel').hidden = !d.id; disarm();
+  $('#fErr').hidden = true;
+  renderMedia(); renderLinks('#llist', d.links);
+  openDlg('#ed');
+  if (!restored) $('#fTitle').focus();
+}
+$('#edForm').addEventListener('input', e => {
+  const d = S.draft; if (!d) return;
+  const t = e.target;
+  if (F[t.id]) d[F[t.id]] = t.value;
+  else if (t.id === 'fFeat') d.featured = t.checked;
+  else if (t.dataset.li != null) linkInput(t, d.links);
+});
+$('#edForm').addEventListener('change', e => { if (e.target.id === 'fFeat' && S.draft) S.draft.featured = e.target.checked; });
+function linkInput(t, arr) {
+  const i = +t.dataset.li, row = arr[i]; if (!row) return;
+  row[t.dataset.k] = t.value;
+  if (t.dataset.k === 'url') { const qm = t.closest('.lrow').querySelector('.qm'); qm.innerHTML = okUrl(t.value) ? qrSvg(t.value.trim()) : 'QR'; }
+}
+function renderLinks(sel, arr) {
+  $(sel).innerHTML = arr.map((l, i) => `<div class="lrow"><div class="qm" aria-hidden="true">${okUrl(l.url) ? qrSvg(l.url.trim()) : 'QR'}</div>` +
+    `<div class="in"><input type="text" id="${sel.slice(1)}-l${i}" data-li="${i}" data-k="label" value="${esc(l.label)}" placeholder="ชื่อลิงก์ เช่น ตัวอย่างหนัง" maxlength="80" aria-label="ชื่อลิงก์ ${i + 1}" autocomplete="off">` +
+    `<input type="url" id="${sel.slice(1)}-u${i}" data-li="${i}" data-k="url" value="${esc(l.url)}" placeholder="https://" maxlength="500" aria-label="URL ${i + 1}" autocomplete="off"></div>` +
+    `<button type="button" class="ib" data-rl="${i}" aria-label="ลบลิงก์ ${i + 1}">${I.del}</button></div>`).join('');
+}
+$('#llist').addEventListener('click', e => { const b = e.target.closest('[data-rl]'); if (b && S.draft) { S.draft.links.splice(+b.dataset.rl, 1); renderLinks('#llist', S.draft.links); } });
+$('#addLink').onclick = () => { if (!S.draft) return; S.draft.links.push({label: '', url: ''}); renderLinks('#llist', S.draft.links); $(`#llist-l${S.draft.links.length - 1}`).focus(); };
+
+function renderMedia() {
+  const d = S.draft; if (!d) return;
+  if (!d.media.some(m => m.id === d.cover)) d.cover = d.media.find(m => m.id)?.id || '';
+  $('#mlist').innerHTML = d.media.map((m, i) => {
+    const s = m.url || src(m.id), cv = m.id && m.id === d.cover;
+    return `<div class="mi${cv ? ' cv' : ''}">` + (m.type === 'video' ? `<video src="${esc(s)}#t=0.1" muted playsinline preload="metadata"></video>` : `<img src="${esc(s)}" alt="">`) +
+      (cv ? '<span class="bdg">ปก</span>' : '') + (m.up ? `<div class="st">กำลังอัปโหลด…<br>${esc(m.name || '')}</div>` :
+      `<div class="ctl"><button type="button" data-mc="${i}" aria-label="ตั้งเป็นภาพปก">${cv ? I.starF : I.star}</button><button type="button" data-mm="${i}" data-d="-1" aria-label="เลื่อนไปก่อนหน้า">${I.l}</button><button type="button" data-mm="${i}" data-d="1" aria-label="เลื่อนไปถัดไป">${I.r}</button><button type="button" data-mr="${i}" aria-label="ลบไฟล์นี้">${I.del}</button></div>`) + `</div>`;
+  }).join('');
+}
+$('#mlist').addEventListener('click', e => {
+  const d = S.draft, b = e.target.closest('button'); if (!d || !b) return;
+  if (b.dataset.mc != null) d.cover = d.media[+b.dataset.mc].id;
+  else if (b.dataset.mm != null) { const i = +b.dataset.mm, j = i + +b.dataset.d; if (j >= 0 && j < d.media.length) [d.media[i], d.media[j]] = [d.media[j], d.media[i]]; }
+  else if (b.dataset.mr != null) {
+    const [m] = d.media.splice(+b.dataset.mr, 1);
+    if (m?.id) { if (d.nw.includes(m.id)) { d.nw = d.nw.filter(x => x !== m.id); S.assets?.delete(m.id).catch(() => {}); } else d.rmv.push(m.id); }
+  }
+  renderMedia();
+});
+const drop = $('#drop');
+drop.onclick = () => $('#fFiles').click();
+drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#fFiles').click(); } };
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); addFiles([...e.dataTransfer.files]); };
+$('#fFiles').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
+
+async function prepImage(f) {
+  if (f.type === 'image/gif') return f;
+  const ok = /^image\/(jpeg|png|webp)$/.test(f.type);
+  let bm; try { bm = await createImageBitmap(f); } catch (e) { if (ok) return f; throw {code: 'decode'}; }
+  const sc = Math.min(1, 2560 / Math.max(bm.width, bm.height));
+  if (ok && sc === 1 && f.size < 3e6) { bm.close?.(); return f; }
+  const cv = document.createElement('canvas'); cv.width = Math.round(bm.width * sc); cv.height = Math.round(bm.height * sc);
+  cv.getContext('2d').drawImage(bm, 0, 0, cv.width, cv.height); bm.close?.();
+  const type = f.type === 'image/png' ? 'image/webp' : 'image/jpeg';
+  let out = await new Promise(r => cv.toBlob(r, type, .88));
+  if (out && out.type !== type) out = await new Promise(r => cv.toBlob(r, 'image/png'));
+  return out && (!ok || out.size < f.size) ? out : f;
+}
+const upMsg = (e, n) => ({
+  too_large: `${n}: ไฟล์ใหญ่เกิน 32 MB — บีบอัดก่อน หรือแนบเป็นลิงก์ YouTube/Vimeo แทน`,
+  unsupported_type: `${n}: ${e?.message || 'ไม่รองรับไฟล์ชนิดนี้'}`,
+  quota_or_state: 'พื้นที่เก็บไฟล์ของเว็บเต็ม ลบไฟล์ที่ไม่ใช้ก่อน',
+  rate_limited: 'อัปโหลดถี่เกินไป รอสักครู่แล้วลองใหม่',
+  decode: `${n}: เปิดไฟล์รูปนี้ไม่ได้ — แปลงเป็น JPG หรือ PNG ก่อน`,
+  vtype: `${n}: รองรับเฉพาะวิดีโอ MP4 หรือ WebM (ไฟล์ .mov จากมือถือให้แปลงเป็น MP4 ก่อน)`
+}[e?.code] || `${n}: อัปโหลดไม่สำเร็จ`);
+let upQ = Promise.resolve();
+function addFiles(files) {
+  const d = S.draft; if (!d || !S.assets) return;
+  for (const f of files) {
+    const isV = /^video\//.test(f.type), isI = /^image\//.test(f.type) || /\.(heic|heif)$/i.test(f.name);
+    if (!isV && !isI) { toast(`${f.name}: ไม่ใช่ไฟล์รูปหรือวิดีโอ`); continue; }
+    if (isV && !/^video\/(mp4|webm)$/.test(f.type)) { toast(upMsg({code: 'vtype'}, f.name)); continue; }
+    const m = {type: isV ? 'video' : 'image', name: f.name, url: URL.createObjectURL(f), up: true};
+    d.media.push(m);
+    upQ = upQ.then(async () => {
+      try {
+        const b = isI ? await prepImage(f) : f;
+        if (b.size > 32 * 1024 * 1024) throw {code: 'too_large'};
+        let r;
+        try { r = await S.assets.upload(b); }
+        catch (e) { if (e?.code === 'store_unavailable') { await new Promise(t => setTimeout(t, 1500)); r = await S.assets.upload(b); } else throw e; }
+        Object.assign(m, {id: r.id, up: false}); delete m.url;
+        if (S.draft === d) d.nw.push(r.id); else S.assets.delete(r.id).catch(() => {});
+      } catch (e) {
+        const k = d.media.indexOf(m); if (k > -1) d.media.splice(k, 1);
+        toast(upMsg(e, f.name));
+      }
+      if (S.draft === d) renderMedia();
+    });
+  }
+  renderMedia();
+}
+
+$('#edForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const d = S.draft; if (!d || !S.db) return;
+  if (!d.title.trim()) { $('#fErr').textContent = 'กรุณาใส่ชื่อผลงาน'; $('#fErr').hidden = false; $('#fTitle').focus(); return; }
+  if (d.media.some(m => m.up)) { toast('รอให้ไฟล์อัปโหลดเสร็จก่อน แล้วกดบันทึกอีกครั้ง'); return; }
+  const links = d.links.map(l => ({label: l.label.trim().slice(0, 80), url: l.url.trim()})).filter(l => l.url);
+  const bad = links.find(l => !okUrl(l.url));
+  if (bad) { toast(`ลิงก์ "${bad.url.slice(0, 40)}" ต้องขึ้นต้นด้วย https://`); return; }
+  const md = d.media.filter(m => okId(m.id)).map(m => ({id: m.id, type: m.type}));
+  const orders = S.works.map(w => w.order ?? 0);
+  const id = d.id || newId(), now = new Date().toISOString();
+  const doc = {
+    title: d.title.trim(), year: d.year.trim(), category: d.category.trim(), client: d.client.trim(), role: d.role.trim(), desc: d.desc.trim(),
+    featured: !!d.featured, media: md, cover: md.some(m => m.id === d.cover) ? d.cover : (md[0]?.id || ''), links,
+    order: d.order ?? (orders.length ? Math.min(...orders) - 10 : 0), created: d.created || now, updated: now
+  };
+  const btn = $('#edSave'); btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
+  try {
+    await S.db.collection('works').doc(id).set(doc);
+    const gone = d.rmv.filter(a => !md.some(m => m.id === a));
+    S.draft = null; $('#ed').close();
+    toast(d.id ? 'บันทึกการแก้ไขแล้ว' : 'เพิ่มผลงานแล้ว');
+    for (const a of gone) await S.assets?.delete(a).catch(() => {});
+  } catch (err) { toast(dbMsg(err)); }
+  btn.disabled = false; btn.textContent = 'บันทึก';
+});
+function cancelEdit() {
+  const d = S.draft; S.draft = null; $('#ed').close();
+  if (d) for (const a of d.nw) S.assets?.delete(a).catch(() => {});
+}
+let armT;
+function disarm() { const b = $('#edDel'); b.classList.remove('arm'); b.textContent = 'ลบผลงาน'; clearTimeout(armT); }
+$('#edDel').onclick = async () => {
+  const b = $('#edDel'), d = S.draft; if (!d?.id) return;
+  if (!b.classList.contains('arm')) { b.classList.add('arm'); b.textContent = 'กดอีกครั้งเพื่อยืนยันการลบ'; armT = setTimeout(disarm, 4000); return; }
+  disarm(); b.disabled = true;
+  try {
+    const w = S.works.find(x => x.id === d.id);
+    await S.db.collection('works').doc(d.id).delete();
+    const ids = new Set([...(w?.media || []).map(m => m.id), ...d.nw, ...d.rmv]);
+    S.draft = null; $('#ed').close(); toast('ลบผลงานแล้ว');
+    if (S.cur === d.id) location.hash = 'work';
+    for (const a of ids) if (okId(a)) await S.assets?.delete(a).catch(() => {});
+  } catch (e) { toast(dbMsg(e)); }
+  b.disabled = false;
+};
+
+/* ---------- settings form ---------- */
+const SF = {sName: 'name', sTag: 'tagline', sAbout: 'about', sEmail: 'email', sPhone: 'phone', sSite: 'siteUrl', sRatio: 'ratio'};
+function openSettings(restored) {
+  if (!S.can) return;
+  const s = {...DEF, ...S.settings};
+  S.sdraft = restored || {...s, links: (s.links || []).map(l => ({label: l.label || '', url: l.url || ''}))};
+  if (!S.sdraft.links.length) S.sdraft.links.push({label: '', url: ''});
+  for (const [k, f] of Object.entries(SF)) $('#' + k).value = S.sdraft[f] || (f === 'ratio' ? '4/5' : '');
+  renderLinks('#slist', S.sdraft.links);
+  openDlg('#sd');
+}
+$('#sdForm').addEventListener('input', e => {
+  const d = S.sdraft; if (!d) return; const t = e.target;
+  if (SF[t.id]) d[SF[t.id]] = t.value; else if (t.dataset.li != null) linkInput(t, d.links);
+});
+$('#sdForm').addEventListener('change', e => { if (e.target.id === 'sRatio' && S.sdraft) S.sdraft.ratio = e.target.value; });
+$('#slist').addEventListener('click', e => { const b = e.target.closest('[data-rl]'); if (b && S.sdraft) { S.sdraft.links.splice(+b.dataset.rl, 1); renderLinks('#slist', S.sdraft.links); } });
+$('#sAddLink').onclick = () => { if (!S.sdraft) return; S.sdraft.links.push({label: '', url: ''}); renderLinks('#slist', S.sdraft.links); $(`#slist-l${S.sdraft.links.length - 1}`).focus(); };
+$('#sdForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const d = S.sdraft; if (!d || !S.db) return;
+  const links = d.links.map(l => ({label: l.label.trim().slice(0, 60), url: l.url.trim()})).filter(l => l.url);
+  const bad = links.find(l => !okUrl(l.url));
+  if (bad) { toast(`ลิงก์ "${bad.url.slice(0, 40)}" ต้องขึ้นต้นด้วย https://`); return; }
+  if (d.siteUrl.trim() && !okUrl(d.siteUrl.trim())) { toast('ลิงก์เว็บไซต์ต้องขึ้นต้นด้วย https://'); return; }
+  const doc = {name: d.name.trim().slice(0, 40), tagline: d.tagline.trim(), about: d.about.trim(), email: d.email.trim(), phone: d.phone.trim(), links, siteUrl: d.siteUrl.trim(), ratio: d.ratio || '4/5'};
+  const btn = $('#sdSave'); btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
+  try { await S.db.doc('site/settings').set(doc); S.sdraft = null; $('#sd').close(); toast('บันทึกการตั้งค่าแล้ว'); }
+  catch (err) { toast(dbMsg(err)); }
+  btn.disabled = false; btn.textContent = 'บันทึก';
+});
+
+/* ---------- export for Markdown copy ---------- */
+addEventListener('claude:export', e => e.detail.setRows('#grid', items().map(w => ({
+  Title: w.title || '', Year: w.year || '', Category: w.category || '', Client: w.client || '', Role: w.role || '', Description: w.desc || '',
+  Links: (w.links || []).map(l => `${l.label || ''} ${l.url}`.trim()).join('; ')
+}))));
+
+/* ---------- boot ---------- */
+async function boot(saved) {
+  S.restore = saved || null;
+  window.claude?.hot?.snapshot?.(() => ({
+    draft: S.draft ? {...S.draft, media: S.draft.media.filter(m => m.id).map(({id, type}) => ({id, type}))} : null,
+    sdraft: S.sdraft, edit: S.edit
+  }));
+  renderChrome();
+  const db = await use('db');
+  S.db = db;
+  if (!db) { S.loaded = true; S.nodb = true; render(); route(); return; }
+  const timer = setTimeout(() => { if (!S.loaded) { S.wait = 'ยังโหลดผลงานไม่ได้ กำลังลองต่อ…'; renderGrid(); } }, 10000);
+  db.collection('works').onSnapshot(snap => {
+    if (snap.metadata.fromCache && snap.empty) return;
+    S.works = snap.docs.map(d => ({...d.data(), id: d.id})).filter(w => okId(w.id));
+    if (!snap.metadata.fromCache) { clearTimeout(timer); S.wait = ''; }
+    const first = !S.loaded; S.loaded = true;
+    render(); if (first) route();
+  }, () => { clearTimeout(timer); const hp = $('.hempty p'); if (hp) hp.textContent = ''; S.wait = 'โหลดผลงานไม่สำเร็จ ลองรีโหลดหน้านี้อีกครั้ง'; if (S.loaded) renderGrid(); else { $('#grid').innerHTML = ''; renderGrid(); } });
+  db.doc('site/settings').onSnapshot(s => {
+    S.settings = s.exists ? {...s.data()} : {}; S.settingsSet = s.exists;
+    heroSig = ''; render();
+  }, () => {});
+  const [assets, dl] = await Promise.all([use('assets'), use('downloads')]);
+  S.assets = assets; S.dl = dl;
+  $('#qPng').hidden = $('#qSvg').hidden = !dl;
+  S.can = !!assets;
+  $('#editBtn').hidden = !S.can;
+  const r = S.restore; S.restore = null;
+  if (S.can && r) {
+    if (r.edit) setEdit(true);
+    if (r.draft) openEdit(r.draft.id, {...r.draft, nw: r.draft.nw || [], rmv: r.draft.rmv || []});
+    else if (r.sdraft) openSettings(r.sdraft);
+  }
+}
+const hot = window.claude?.hot;
+hot?.ready ? hot.ready(boot) : boot(hot?.data ?? {});
+}
+</script>
+</body>
+</html>
