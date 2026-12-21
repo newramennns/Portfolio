@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cinematic portfolio</title>
-<meta name="claude:search" content="A dark, cinematic portfolio website with a Thai-language interface, styled like an independent film studio's site: a full-bleed rotating hero of featured works, a poster grid with category filters, and a full-screen page for each project with its photos, videos, credits and links. Editors upload images and videos, attach links, and every link gets a scannable QR code to copy or download. Also called a showcase, gallery or reel.">
+<meta name="claude:search" content="A dark, cinematic portfolio website with a Thai-language interface, styled like an independent film studio's site: a full-bleed rotating hero of featured works, a poster grid with category filters, and a full-screen page for each project with its photos, videos, credits and links. Editors upload images and videos, edit any heading, menu label or description in place, attach links, and every link gets a scannable QR code to copy or download. Also called a showcase, gallery or reel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -220,17 +220,24 @@ legend{padding:0;margin-bottom:10px;font-size:14px;color:#bdbdbd}
 #adminbar .pri{background:#000;color:#fff}
 #adminbar .pri:hover{background:var(--acc)}
 #adminbar svg{width:18px;height:18px}
-#toast{position:fixed;z-index:60;left:50%;top:76px;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:12px 18px;background:#fff;color:#000;border-radius:10px;font-size:15px;box-shadow:0 8px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s}
+#toast{position:fixed;z-index:60;left:50%;top:76px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px);padding:12px 18px;background:#fff;color:#000;border-radius:10px;font-size:15px;box-shadow:0 8px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s}
 #toast.on{opacity:1}
+#toast.on.act{pointer-events:auto}
+#toast button{flex:none;min-height:44px;margin:-10px 0;padding:0 4px;border:0;background:none;color:#000;font-weight:700;text-decoration:underline}
+body.editing [data-ie][contenteditable]{outline:1px dashed rgba(255,255,255,.42);outline-offset:4px;border-radius:2px;cursor:text}
+body.editing [data-ie][contenteditable]:hover{outline-color:var(--acc)}
+body.editing [data-ie][contenteditable]:focus{outline:2px solid var(--acc);outline-offset:4px}
+body.editing .top nav [data-ie][contenteditable]{outline-offset:-6px}
+body.editing [data-ph]:empty::before{content:attr(data-ph);color:#6b6b6b}
 @media(max-width:520px){.top nav a{font-size:14px;padding:0 6px}#editBtn{width:44px;padding:0;justify-content:center}#editBtn span{display:none}.cap .view{display:none}.tile .c{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <header class="top">
-  <a class="logo" href="#top" id="logo">Portfolio</a>
+  <a class="logo" href="#top" id="logo" data-ie="s:name">Portfolio</a>
   <nav aria-label="เมนูหลัก">
-    <a href="#work">ผลงาน</a><a href="#about">เกี่ยวกับ</a><a href="#contact">ติดต่อ</a>
+    <a href="#work" data-t="nav_work" data-ie="t:nav_work">ผลงาน</a><a href="#about" data-t="nav_about" data-ie="t:nav_about">เกี่ยวกับ</a><a href="#contact" data-t="nav_contact" data-ie="t:nav_contact">ติดต่อ</a>
     <button id="editBtn" type="button" aria-pressed="false" aria-label="แก้ไขเว็บ" hidden></button>
   </nav>
 </header>
@@ -248,7 +255,7 @@ legend{padding:0;margin-bottom:10px;font-size:14px;color:#bdbdbd}
 
   <section id="work" class="wrap" aria-labelledby="workH">
     <div class="bar">
-      <h2 id="workH">ผลงาน<small id="count"></small></h2>
+      <h2 id="workH"><span data-t="work_h" data-ie="t:work_h">ผลงาน</span><small id="count"></small></h2>
       <div class="chips" id="chips" role="toolbar" aria-label="กรองตามหมวดหมู่"></div>
     </div>
     <div id="note"></div>
@@ -256,9 +263,9 @@ legend{padding:0;margin-bottom:10px;font-size:14px;color:#bdbdbd}
   </section>
 
   <section id="about" class="about wrap" aria-label="เกี่ยวกับ">
-    <h2 class="big" id="aTag"></h2>
+    <h2 class="big" id="aTag" data-ie="s:tagline" data-ph="เพิ่มข้อความหลัก…"></h2>
     <div class="cols">
-      <p class="txt" id="aText"></p>
+      <p class="txt" id="aText" data-ie="s:about" data-ml data-ph="เพิ่มข้อความแนะนำตัว…"></p>
       <div class="ct" id="contact"></div>
     </div>
   </section>
@@ -266,7 +273,7 @@ legend{padding:0;margin-bottom:10px;font-size:14px;color:#bdbdbd}
 
 <footer class="wrap">
   <a class="logo" href="#top" id="fLogo">Portfolio</a>
-  <span id="fCopy"></span>
+  <span id="fCopy" data-ie="t:foot"></span>
   <nav id="fLinks" aria-label="โซเชียล"></nav>
 </footer>
 
@@ -274,6 +281,7 @@ legend{padding:0;margin-bottom:10px;font-size:14px;color:#bdbdbd}
 
 <div id="adminbar" hidden>
   <button type="button" class="pri" id="abAdd"></button>
+  <button type="button" id="abTxt">ข้อความในเว็บ</button>
   <button type="button" id="abSet">ตั้งค่าเว็บไซต์</button>
   <button type="button" id="abQr"></button>
   <button type="button" id="abDone">เสร็จสิ้น</button>
@@ -351,6 +359,18 @@ legend{padding:0;margin-bottom:10px;font-size:14px;color:#bdbdbd}
   </form>
 </dialog>
 
+<!-- site texts -->
+<dialog id="td" class="drawer" aria-labelledby="tdH">
+  <form id="tdForm" novalidate>
+    <div class="dh"><h2 id="tdH">ข้อความในเว็บ</h2><button type="button" class="ib" data-close aria-label="ปิด"></button></div>
+    <div class="dbd">
+      <p class="hint">เปลี่ยนชื่อเมนู หัวข้อ และปุ่มต่างๆ ได้ที่นี่ ช่องที่เว้นว่างจะใช้ข้อความเดิม (ตัวสีเทา) · ตัวหนังสือที่มีเส้นประบนหน้าเว็บคลิกแก้ได้ทันทีเช่นกัน</p>
+      <div id="tlist" style="display:grid;gap:22px"></div>
+    </div>
+    <div class="df"><button type="button" class="btn ghost" id="tdReset">คืนค่าเดิมทั้งหมด</button><span class="sp"></span><button type="button" class="btn ghost" data-close>ยกเลิก</button><button type="submit" class="btn" id="tdSave">บันทึก</button></div>
+  </form>
+</dialog>
+
 <!-- QR -->
 <dialog id="qd" aria-labelledby="qdH">
   <div class="dh"><h2 id="qdH">QR Code</h2><button type="button" class="ib" data-close aria-label="ปิด"></button></div>
@@ -360,10 +380,10 @@ legend{padding:0;margin-bottom:10px;font-size:14px;color:#bdbdbd}
     <label class="f" id="qLblWrap" hidden>ชื่อ (พิมพ์ใต้ QR ในไฟล์ PNG)<input id="qLblIn" type="text" maxlength="40" autocomplete="off"></label>
     <label class="f">ลิงก์<input id="qUrl" type="url" placeholder="https://" autocomplete="off"></label>
     <div class="row">
-      <button type="button" class="btn" id="qCopy">คัดลอกลิงก์</button>
-      <button type="button" class="btn ghost" id="qPng" hidden>ดาวน์โหลด PNG</button>
+      <button type="button" class="btn" id="qCopy" data-t="qr_copy">คัดลอกลิงก์</button>
+      <button type="button" class="btn ghost" id="qPng" data-t="qr_png" hidden>ดาวน์โหลด PNG</button>
       <button type="button" class="btn ghost" id="qSvg" hidden>SVG</button>
-      <a class="btn ghost" id="qOpen" href="#" target="_blank" rel="noopener noreferrer">เปิดลิงก์</a>
+      <a class="btn ghost" id="qOpen" href="#" target="_blank" rel="noopener noreferrer" data-t="qr_open">เปิดลิงก์</a>
     </div>
   </div>
 </dialog>
@@ -440,8 +460,28 @@ const SAMPLE = [
 }));
 const SAMPLE_SET = {tagline: 'ภาพยนตร์ ภาพถ่าย และงานออกแบบ ที่เล่าเรื่องผ่านภาพ', about: 'ข้อความแนะนำตัวตัวอย่าง: เล่าว่าคุณเป็นใคร ทำงานแบบไหน และอยากร่วมงานกับใคร แก้ข้อความนี้ได้ในปุ่ม "ตั้งค่าเว็บไซต์"', email: 'hello@example.com'};
 
+/* ---------- editable site texts (defaults; the owner's versions live in db site/texts) ---------- */
+const TD = {
+  nav_work: ['ผลงาน', 'เมนู: ผลงาน'], nav_about: ['เกี่ยวกับ', 'เมนู: เกี่ยวกับ'], nav_contact: ['ติดต่อ', 'เมนู: ติดต่อ'],
+  hero_view: ['ดูผลงาน', 'ปุ่มบนภาพใหญ่หน้าแรก'], hero_empty: ['ผลงานกำลังจะมาเร็วๆ นี้', 'ข้อความเมื่อยังไม่มีผลงาน'],
+  work_h: ['ผลงาน', 'หัวข้อส่วนผลงาน'], filter_all: ['ทั้งหมด', 'ปุ่มกรอง: ทั้งหมด'],
+  tag_video: ['วิดีโอ', 'ป้ายบนผลงานที่เป็นวิดีโอ'], tag_images: ['ภาพ', 'ป้ายจำนวนภาพ (เช่น 3 ภาพ)'], tag_items: ['ไฟล์', 'ป้ายจำนวนไฟล์ (มีวิดีโอปน)'], untitled: ['ไม่มีชื่อ', 'ผลงานที่ยังไม่มีชื่อ'],
+  d_close: ['ปิด', 'ปุ่มปิดหน้าผลงาน'], d_year: ['ปี', 'หัวข้อ: ปี'], d_cat: ['หมวดหมู่', 'หัวข้อ: หมวดหมู่'], d_client: ['ลูกค้า', 'หัวข้อ: ลูกค้า'], d_role: ['บทบาท', 'หัวข้อ: บทบาท'],
+  d_links: ['ลิงก์', 'หัวข้อ: ลิงก์'], d_qr: ['QR ของผลงานนี้', 'ปุ่ม QR ของผลงาน'], d_next: ['ผลงานถัดไป', 'ข้อความ: ผลงานถัดไป'],
+  contact_h: ['ติดต่อ', 'หัวข้อช่องทางติดต่อ'], site_scan: ['สแกนเพื่อเปิดเว็บไซต์', 'ข้อความข้าง QR ของเว็บไซต์'], foot: ['', 'ข้อความท้ายเว็บ'],
+  qr_title: ['QR Code', 'หัวข้อหน้าต่าง QR'], qr_copy: ['คัดลอกลิงก์', 'ปุ่มคัดลอกลิงก์'], qr_png: ['ดาวน์โหลด PNG', 'ปุ่มดาวน์โหลด PNG'], qr_open: ['เปิดลิงก์', 'ปุ่มเปิดลิงก์']
+};
+const TG = [
+  ['เมนูและหน้าแรก', ['nav_work', 'nav_about', 'nav_contact', 'hero_view', 'hero_empty', 'work_h', 'filter_all', 'tag_video', 'tag_images', 'tag_items', 'untitled']],
+  ['หน้าผลงานแต่ละชิ้น', ['d_close', 'd_year', 'd_cat', 'd_client', 'd_role', 'd_links', 'd_qr', 'd_next']],
+  ['ส่วนติดต่อและท้ายเว็บ', ['contact_h', 'site_scan', 'foot']],
+  ['หน้าต่าง QR', ['qr_title', 'qr_copy', 'qr_png', 'qr_open']]
+];
+const T = k => String(S.texts[k] ?? '').trim() || TD[k]?.[0] || '';
+const footDef = () => '© ' + new Date().getFullYear() + ' ' + (st().name || '');
+
 /* ---------- state ---------- */
-const S = {works: [], settings: {}, loaded: false, filter: '*', edit: false, can: false, db: null, assets: null, dl: null, cur: null, mi: 0, slide: 0, draft: null, sdraft: null, restore: null};
+const S = {works: [], settings: {}, texts: {}, loaded: false, filter: '*', edit: false, can: false, db: null, assets: null, dl: null, cur: null, mi: 0, slide: 0, draft: null, sdraft: null, restore: null};
 const DEF = {name: 'Portfolio', tagline: '', about: '', email: '', phone: '', links: [], siteUrl: '', ratio: '4/5'};
 const sample = () => S.loaded && !S.nodb && !S.works.length;
 const st = () => ({...DEF, ...(sample() && !S.settingsSet ? SAMPLE_SET : {}), ...S.settings});
@@ -491,26 +531,34 @@ const slug = s => (String(s || 'qr').toLowerCase().replace(/[^a-z0-9\u0E00-\u0E7
 
 /* ---------- toast ---------- */
 let tt;
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3800); }
+function toast(msg, undo) {
+  const t = $('#toast'); t.textContent = msg;
+  if (undo) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'เลิกทำ'; b.onclick = () => { t.classList.remove('on', 'act'); undo(); }; t.append(b); }
+  t.classList.toggle('act', !!undo); t.classList.add('on');
+  clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on', 'act'), undo ? 6500 : 3800);
+}
 
 /* ---------- chrome: logo, about, contact, footer ---------- */
 function renderChrome() {
   const s = st();
   document.documentElement.style.setProperty('--ar', /^(4\/5|2\/3|1\/1|16\/9)$/.test(s.ratio) ? s.ratio : '4/5');
-  for (const id of ['#logo', '#fLogo']) $(id).textContent = s.name || 'Portfolio';
+  const act = document.activeElement;
+  for (const el of $$('[data-t]')) if (el !== act) el.textContent = T(el.dataset.t);
+  for (const id of ['#logo', '#fLogo']) if ($(id) !== act) $(id).textContent = s.name || 'Portfolio';
   const hn = $('#heroName'); if (hn) hn.textContent = s.name || 'Portfolio';
-  $('#fCopy').textContent = '© ' + new Date().getFullYear() + ' ' + (s.name || '');
+  if ($('#fCopy') !== act) $('#fCopy').textContent = T('foot') || footDef();
   const links = (s.links || []).filter(l => okUrl(l.url));
   const has = s.tagline || s.about || s.email || s.phone || links.length || okUrl(s.siteUrl);
   $('#about').hidden = !has && !S.edit;
-  $('#aTag').textContent = s.tagline || (S.edit ? 'ยังไม่มีข้อความหลัก' : '');
-  $('#aText').innerHTML = s.about ? esc(s.about) : (S.edit ? '<em class="ph-note">ยังไม่มีข้อความแนะนำตัว — กด "ตั้งค่าเว็บไซต์" ด้านล่างเพื่อเพิ่ม</em>' : '');
-  let h = '<h3>ติดต่อ</h3>';
+  if ($('#aTag') !== act) $('#aTag').textContent = s.tagline || '';
+  if ($('#aText') !== act) $('#aText').textContent = s.about || '';
+  $('#aTag').hidden = !s.tagline && !S.edit;
+  let h = `<h3 data-ie="t:contact_h">${esc(T('contact_h'))}</h3>`;
   if (s.email) h += `<a class="mail" href="mailto:${esc(s.email)}">${esc(s.email)}</a>`;
   if (s.phone) h += `<p class="ph2">${esc(s.phone)}</p>`;
   if (links.length) h += `<ul class="links">${links.map((l, i) => linkRow(l, 's' + i)).join('')}</ul>`;
-  if (okUrl(s.siteUrl)) h += `<div class="sitecard"><button class="q" type="button" data-qr="${esc(s.siteUrl)}" data-lbl="${esc(s.name)}" aria-label="QR ของเว็บไซต์">${qrSvg(s.siteUrl)}</button><p><b>สแกนเพื่อเปิดเว็บไซต์</b>${esc(s.siteUrl)}</p></div>`;
-  if (!s.email && !s.phone && !links.length && S.edit) h += '<p class="ph-note">ยังไม่มีช่องทางติดต่อ</p>';
+  if (okUrl(s.siteUrl)) h += `<div class="sitecard"><button class="q" type="button" data-qr="${esc(s.siteUrl)}" data-lbl="${esc(s.name)}" aria-label="QR ของเว็บไซต์">${qrSvg(s.siteUrl)}</button><p><b data-ie="t:site_scan">${esc(T('site_scan'))}</b>${esc(s.siteUrl)}</p></div>`;
+  if (!s.email && !s.phone && !links.length && S.edit) h += '<p class="ph-note">ยังไม่มีช่องทางติดต่อ — เพิ่มได้ใน "ตั้งค่าเว็บไซต์"</p>';
   $('#contact').innerHTML = h;
   $('#fLinks').innerHTML = links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label || host(l.url))}</a>`).join('');
 }
@@ -526,14 +574,14 @@ let heroSig = '';
 function renderHero() {
   if (!S.loaded) return;
   const list = feat();
-  const sig = JSON.stringify(list.map(w => [w.id, w.title, w.year, w.category, media(w)[coverIdx(w)]?.id ?? w.art]));
+  const sig = JSON.stringify([T('hero_view'), T('hero_empty'), T('untitled'), list.map(w => [w.id, w.title, w.year, w.category, media(w)[coverIdx(w)]?.id ?? w.art])]);
   if (sig === heroSig) return;
   heroSig = sig;
   S.slide = Math.min(S.slide, Math.max(0, list.length - 1));
   $('#slides').innerHTML = list.length ? list.map((w, i) =>
     `<a class="slide${i === S.slide ? ' on' : ''}" href="#work-${esc(w.id)}" ${i === S.slide ? '' : 'tabindex="-1" aria-hidden="true"'}>${mEl(media(w)[coverIdx(w)], w, 'hero')}` +
-    `<div class="cap"><div><p class="meta">${esc([w.category, w.year].filter(Boolean).join(' · '))}</p><h2>${esc(w.title || 'ไม่มีชื่อ')}</h2></div><span class="view">ดูผลงาน</span></div></a>`).join('')
-    : `<div class="hempty"><h2 id="heroName">${esc(st().name)}</h2><p>${S.edit ? 'ยังไม่มีผลงาน — กด "เพิ่มผลงาน" ด้านล่าง' : 'ผลงานกำลังจะมาเร็วๆ นี้'}</p></div>`;
+    `<div class="cap"><div><p class="meta">${esc([w.category, w.year].filter(Boolean).join(' · '))}</p><h2>${esc(w.title || T('untitled'))}</h2></div><span class="view">${esc(T('hero_view'))}</span></div></a>`).join('')
+    : `<div class="hempty"><h2 id="heroName">${esc(st().name)}</h2><p>${S.edit ? 'ยังไม่มีผลงาน — กด "เพิ่มผลงาน" ด้านล่าง' : esc(T('hero_empty'))}</p></div>`;
   $('#hctl').hidden = list.length < 2;
   $('#bars').innerHTML = list.map((w, i) => `<button type="button" data-go="${i}" aria-label="${esc(w.title)}"></button>`).join('');
   go(S.slide);
@@ -566,7 +614,7 @@ function renderGrid() {
   const all = items();
   const cats = [...new Set(all.map(w => (w.category || '').trim()).filter(Boolean))];
   if (S.filter !== '*' && !cats.includes(S.filter)) S.filter = '*';
-  $('#chips').innerHTML = cats.length > 1 ? ['*', ...cats].map(c => `<button type="button" class="chip" data-f="${esc(c)}" aria-pressed="${c === S.filter}">${c === '*' ? 'ทั้งหมด' : esc(c)}</button>`).join('') : '';
+  $('#chips').innerHTML = cats.length > 1 ? ['*', ...cats].map(c => `<button type="button" class="chip" data-f="${esc(c)}" aria-pressed="${c === S.filter}">${esc(c === '*' ? T('filter_all') : c)}</button>`).join('') : '';
   $('#cats').innerHTML = cats.map(c => `<option value="${esc(c)}">`).join('');
   const list = all.filter(w => S.filter === '*' || (w.category || '').trim() === S.filter);
   $('#count').textContent = list.length ? String(list.length) : '';
@@ -575,8 +623,8 @@ function renderGrid() {
   $('#grid').innerHTML = (S.edit ? `<button type="button" class="addtile" data-act="add">${I.plus}เพิ่มผลงาน</button>` : '') + list.map(w => {
     const ms = media(w), c = ms[coverIdx(w)], vids = ms.filter(m => m.type === 'video').length;
     return `<article class="tile" data-id="${esc(w.id)}"><a href="#work-${esc(w.id)}"><div class="m">${mEl(c, w, 'tile')}` +
-      (c?.type === 'video' ? `<span class="tag">${I.play}วิดีโอ</span>` : ms.length > 1 ? `<span class="tag">${ms.length} ${vids ? 'ไฟล์' : 'ภาพ'}</span>` : '') +
-      `</div><div class="t"><h3>${esc(w.title || 'ไม่มีชื่อ')}</h3><span class="k">${esc(w.year || '')}</span></div><div class="c">${esc(w.category || '')}</div></a>` +
+      (c?.type === 'video' ? `<span class="tag">${I.play}${esc(T('tag_video'))}</span>` : ms.length > 1 ? `<span class="tag">${ms.length} ${esc(T(vids ? 'tag_items' : 'tag_images'))}</span>` : '') +
+      `</div><div class="t"><h3>${esc(w.title || T('untitled'))}</h3><span class="k">${esc(w.year || '')}</span></div><div class="c">${esc(w.category || '')}</div></a>` +
       (ed ? `<div class="tools"><button type="button" data-act="edit" data-id="${esc(w.id)}" aria-label="แก้ไข ${esc(w.title)}">${I.edit}</button><button type="button" data-act="mv" data-d="-1" data-id="${esc(w.id)}" aria-label="เลื่อนไปก่อนหน้า">${I.l}</button><button type="button" data-act="mv" data-d="1" data-id="${esc(w.id)}" aria-label="เลื่อนไปถัดไป">${I.r}</button></div>` : '') +
       `</article>`;
   }).join('');
@@ -588,7 +636,10 @@ function renderGrid() {
 }
 $('#chips').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { S.filter = b.dataset.f; renderGrid(); } };
 
-function render() { renderChrome(); renderHero(); renderGrid(); if (S.cur) openDetail(S.cur, true); }
+function render() {
+  if (S.inl) { S.pend = true; return; }   // never rebuild text that is being typed into
+  renderChrome(); renderHero(); renderGrid(); if (S.cur) openDetail(S.cur, true); armInline();
+}
 
 /* ---------- detail page ---------- */
 function openDetail(id, keep) {
@@ -598,23 +649,25 @@ function openDetail(id, keep) {
   S.cur = id;
   const ms = media(w), s = st(), nx = all[(all.indexOf(w) + 1) % all.length];
   S.mi = Math.min(S.mi, Math.max(0, ms.length - 1));
-  const facts = [['ปี', w.year], ['หมวดหมู่', w.category], ['ลูกค้า', w.client], ['บทบาท', w.role]].filter(f => f[1]);
+  const ed = S.edit && !sample(), wk = f => ed ? ` data-ie="w:${esc(w.id)}:${f}"` : '';
+  const facts = [['d_year', 'year'], ['d_cat', 'category'], ['d_client', 'client'], ['d_role', 'role']].filter(([, f]) => ed || w[f]);
   const links = (w.links || []).filter(l => okUrl(l.url));
   const pageUrl = okUrl(s.siteUrl) && !sample() ? s.siteUrl.replace(/#.*$/, '') + '#work-' + w.id : '';
   d.innerHTML = `<div class="dtop"><a class="logo" href="#work">${esc(s.name)}</a><span style="display:flex;gap:6px;align-items:center">` +
     (S.edit && !sample() ? `<button type="button" class="btn ghost" data-act="edit" data-id="${esc(w.id)}">${I.edit}แก้ไข</button>` : '') +
-    `<a class="close" href="#work" id="dClose">ปิด ${I.x}</a></span></div>` +
+    `<a class="close" href="#work" id="dClose">${esc(T('d_close'))} ${I.x}</a></span></div>` +
     `<div class="stage" id="stage"></div>` +
     (ms.length > 1 ? `<div class="thumbs" id="thumbs">${ms.map((m, i) => `<button type="button" data-mi="${i}" aria-label="สื่อที่ ${i + 1}">${mEl(m, w, 'thumb')}${m.type === 'video' ? `<span class="tag">${I.play}</span>` : ''}</button>`).join('')}</div>` : '') +
-    `<div class="dbody wrap"><div><p class="meta">${esc([w.category, w.year].filter(Boolean).join(' · '))}</p><h1 id="dTitle">${esc(w.title || 'ไม่มีชื่อ')}</h1>` +
-    (facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : '') + `</div>` +
-    `<div>${w.desc ? `<p class="desc">${esc(w.desc)}</p>` : ''}` +
-    (links.length ? `<h3>ลิงก์</h3><ul class="links">${links.map((l, i) => linkRow(l, 'l' + i)).join('')}</ul>` : '') +
-    (pageUrl ? `<div class="pageqr"><button type="button" class="btn ghost" data-qr="${esc(pageUrl)}" data-lbl="${esc(w.title)}">${I.qr}QR ของผลงานนี้</button></div>` : '') +
+    `<div class="dbody wrap"><div><p class="meta">${esc([w.category, w.year].filter(Boolean).join(' · '))}</p><h1 id="dTitle"${wk('title')}>${esc(w.title || T('untitled'))}</h1>` +
+    (facts.length ? `<dl class="facts">${facts.map(([k, f]) => `<dt data-ie="t:${k}">${esc(T(k))}</dt><dd${wk(f)} data-ph="เพิ่ม…">${esc(w[f] || '')}</dd>`).join('')}</dl>` : '') + `</div>` +
+    `<div>${w.desc || ed ? `<p class="desc"${wk('desc')} data-ml data-ph="เพิ่มรายละเอียดผลงาน…">${esc(w.desc || '')}</p>` : ''}` +
+    (links.length ? `<h3 data-ie="t:d_links">${esc(T('d_links'))}</h3><ul class="links">${links.map((l, i) => linkRow(l, 'l' + i)).join('')}</ul>` : '') +
+    (pageUrl ? `<div class="pageqr"><button type="button" class="btn ghost" data-qr="${esc(pageUrl)}" data-lbl="${esc(w.title)}">${I.qr}${esc(T('d_qr'))}</button></div>` : '') +
     `</div></div>` +
-    (nx && nx !== w ? `<a class="next wrap" href="#work-${esc(nx.id)}"><div><span>ผลงานถัดไป</span><b>${esc(nx.title || 'ไม่มีชื่อ')}</b></div>${I.arr}</a>` : '');
+    (nx && nx !== w ? `<a class="next wrap" href="#work-${esc(nx.id)}"><div><span data-ie="t:d_next">${esc(T('d_next'))}</span><b>${esc(nx.title || T('untitled'))}</b></div>${I.arr}</a>` : '');
   showMedia(S.mi);
   if (d.hidden) { S.y = scrollY; d.hidden = false; document.body.style.overflow = 'hidden'; d.scrollTop = 0; if (!keep) $('#dClose').focus({preventScroll: true}); }
+  armInline();
 }
 function showMedia(i) {
   const w = items().find(x => x.id === S.cur); if (!w) return;
@@ -633,7 +686,7 @@ $('#detail').addEventListener('click', e => {
   t.dataset.mi != null ? showMedia(+t.dataset.mi) : showMedia(S.mi + +t.dataset.mv);
 });
 addEventListener('keydown', e => {
-  if (!S.cur || $('dialog[open]') || /INPUT|TEXTAREA|SELECT|VIDEO/.test(document.activeElement?.tagName)) return;
+  if (!S.cur || $('dialog[open]') || document.activeElement?.isContentEditable || /INPUT|TEXTAREA|SELECT|VIDEO/.test(document.activeElement?.tagName)) return;
   if (e.key === 'Escape') location.hash = 'work';
   else if (e.key === 'ArrowRight') showMedia(S.mi + 1);
   else if (e.key === 'ArrowLeft') showMedia(S.mi - 1);
@@ -653,7 +706,7 @@ function openQr(url, label, tool) {
   qState = {url: url || '', label: label || '', tool: !!tool};
   $('#qUrl').value = qState.url; $('#qUrl').readOnly = !tool;
   $('#qLblIn').value = qState.label; $('#qLblWrap').hidden = !tool;
-  $('#qdH').textContent = tool ? 'สร้าง QR จากลิงก์' : 'QR Code';
+  $('#qdH').textContent = tool ? 'สร้าง QR จากลิงก์' : T('qr_title');
   drawQr(); openDlg('#qd');
   if (tool) $('#qUrl').focus();
 }
@@ -688,7 +741,7 @@ for (const d of $$('dialog')) {
   d.addEventListener('cancel', e => { e.preventDefault(); closeDlg(d); });
 }
 function closeDlg(d) {
-  if (d.id === 'ed') cancelEdit(); else if (d.id === 'sd') { S.sdraft = null; d.close(); } else d.close();
+  if (d.id === 'ed') cancelEdit(); else if (d.id === 'sd') { S.sdraft = null; d.close(); } else if (d.id === 'td') { S.tdraft = null; d.close(); } else d.close();
 }
 for (const b of $$('[data-close].ib')) b.innerHTML = I.x;
 
@@ -713,12 +766,15 @@ function setEdit(on) {
   S.edit = on && S.can;
   $('#editBtn').setAttribute('aria-pressed', S.edit); $('#editBtn').innerHTML = I.edit + `<span>${S.edit ? 'กำลังแก้ไข' : 'แก้ไขเว็บ'}</span>`;
   $('#adminbar').hidden = !S.edit;
+  document.body.classList.toggle('editing', S.edit);
   heroSig = ''; render();
+  if (S.edit) toast('คลิกตัวหนังสือที่มีเส้นประเพื่อแก้ไขได้ทันที');
 }
 $('#editBtn').onclick = () => setEdit(!S.edit);
 $('#abDone').onclick = () => setEdit(false);
 $('#abAdd').onclick = () => openEdit(null);
 $('#abSet').onclick = () => openSettings();
+$('#abTxt').onclick = () => openTexts();
 $('#abQr').onclick = () => openQr('', '', true);
 
 async function move(id, dir) {
@@ -934,6 +990,107 @@ $('#sdForm').addEventListener('submit', async e => {
   btn.disabled = false; btn.textContent = 'บันทึก';
 });
 
+/* ---------- click-to-edit text on the page ---------- */
+const PT = (() => { try { const d = document.createElement('div'); d.contentEditable = 'plaintext-only'; return d.contentEditable === 'plaintext-only' ? 'plaintext-only' : 'true'; } catch (e) { return 'true'; } })();
+const LIM = {desc: 4000, about: 3000, tagline: 300};
+function armInline() {
+  const smp = sample();
+  for (const el of $$('[data-ie]')) {
+    const on = S.edit && S.can && !(smp && el.dataset.ie.startsWith('w:'));
+    if (on && !el.isContentEditable) { el.contentEditable = PT; el.spellcheck = false; }
+    else if (!on && el.hasAttribute('contenteditable')) el.removeAttribute('contenteditable');
+  }
+}
+// read what was typed, not how CSS displays it (the logo is shown in capitals)
+const rd = el => el.hasAttribute('data-ml') ? el.innerText : el.textContent;
+const wr = (el, v) => { if (el.hasAttribute('data-ml')) el.innerText = v; else el.textContent = v; };
+const norm = (v, ml) => { v = String(v || '').replace(/\u00a0/g, ' '); return ml ? v.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim() : v.replace(/\s+/g, ' ').trim(); };
+function stored(key) {
+  const [k, a, f] = key.split(':');
+  if (k === 't') return S.texts[a] || '';
+  if (k === 's') return S.settings[a] ?? '';
+  return S.works.find(x => x.id === a)?.[f] ?? '';
+}
+let wq = Promise.resolve();
+async function saveDoc(path, exists, base, patch) {
+  const ref = S.db.doc(path);
+  if (exists) await ref.update(patch); else await ref.set({...base, ...patch});
+}
+function inlineSave(key, v, prev) {
+  if (!S.db) return;
+  const [k, a, f] = key.split(':');
+  wq = wq.then(async () => {
+    try {
+      if (k === 't') { await saveDoc('site/texts', S.textsExists, S.texts, {[a]: v}); S.texts = {...S.texts, [a]: v}; S.textsExists = true; }
+      else if (k === 's') { await saveDoc('site/settings', S.settingsSet, {...DEF, ...S.settings}, {[a]: v}); S.settings = {...S.settings, [a]: v}; S.settingsSet = true; }
+      else { await S.db.collection('works').doc(a).update({[f]: v, updated: new Date().toISOString()}); const w = S.works.find(x => x.id === a); if (w) w[f] = v; }
+      toast(prev === null ? 'เลิกทำแล้ว' : 'บันทึกแล้ว', prev === null ? null : () => inlineSave(key, prev, null));
+      heroSig = ''; render();
+    } catch (e) { toast(dbMsg(e)); heroSig = ''; render(); }
+  });
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-ie]');
+  if (el && el.isContentEditable && el.closest('a')) e.preventDefault();   // edit, don't follow the link
+}, true);
+document.addEventListener('focusin', e => {
+  const el = e.target.closest?.('[data-ie]');
+  if (el && el.isContentEditable) S.inl = {el, key: el.dataset.ie, orig: rd(el), skip: false};
+});
+document.addEventListener('keydown', e => {
+  const i = S.inl; if (!i || !i.el.contains(e.target)) return;
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); i.skip = true; wr(i.el, i.orig); i.el.blur(); }
+  else if (e.key === 'Enter' && !i.el.hasAttribute('data-ml')) { e.preventDefault(); i.el.blur(); }
+}, true);
+document.addEventListener('paste', e => {
+  const el = e.target.closest?.('[data-ie]');
+  if (!el || !el.isContentEditable || PT === 'plaintext-only') return;
+  e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+});
+document.addEventListener('focusout', e => {
+  const i = S.inl; if (!i || e.target !== i.el) return;
+  S.inl = null;
+  const ml = i.el.hasAttribute('data-ml'), [k, a, f] = i.key.split(':');
+  const v = norm(rd(i.el), ml).slice(0, LIM[f || a] || 160);
+  if (!i.skip && v !== norm(i.orig, ml)) {
+    if (k === 'w' && f === 'title' && !v) { wr(i.el, i.orig); toast('ชื่อผลงานเว้นว่างไม่ได้'); }
+    else { if (!ml && rd(i.el) !== v) wr(i.el, v); inlineSave(i.key, v, stored(i.key)); }
+  }
+  if (S.pend) { S.pend = false; render(); }
+});
+
+/* ---------- site texts panel ---------- */
+function openTexts(restored) {
+  if (!S.can) return;
+  S.tdraft = restored || Object.fromEntries(Object.keys(TD).map(k => [k, S.texts[k] || '']));
+  $('#tlist').innerHTML = TG.map(([g, ks]) => `<fieldset><legend>${g}</legend>${ks.map(k =>
+    `<label class="f">${esc(TD[k][1])}<input type="text" id="tx-${k}" data-tk="${k}" value="${esc(S.tdraft[k] || '')}" placeholder="${esc(TD[k][0] || footDef())}" maxlength="120" autocomplete="off"></label>`).join('')}</fieldset>`).join('');
+  openDlg('#td');
+}
+$('#tdForm').addEventListener('input', e => { const k = e.target.dataset.tk; if (k && S.tdraft) S.tdraft[k] = e.target.value; });
+$('#tdReset').onclick = () => {
+  if (!S.tdraft) return;
+  for (const k in S.tdraft) S.tdraft[k] = '';
+  for (const i of $$('#tlist input')) i.value = '';
+  toast('ล้างช่องทั้งหมดแล้ว กด "บันทึก" เพื่อกลับไปใช้ข้อความเดิม');
+};
+$('#tdForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!S.tdraft || !S.db) return;
+  const doc = {...S.texts}, prev = {...S.texts};
+  for (const k of Object.keys(TD)) doc[k] = norm(S.tdraft[k]).slice(0, 120);
+  const btn = $('#tdSave'); btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
+  try {
+    await S.db.doc('site/texts').set(doc);
+    S.texts = doc; S.textsExists = true; S.tdraft = null; $('#td').close();
+    heroSig = ''; render();
+    toast('บันทึกข้อความแล้ว', async () => {
+      try { await S.db.doc('site/texts').set(prev); S.texts = prev; heroSig = ''; render(); toast('เลิกทำแล้ว'); } catch (err) { toast(dbMsg(err)); }
+    });
+  } catch (err) { toast(dbMsg(err)); }
+  btn.disabled = false; btn.textContent = 'บันทึก';
+});
+
 /* ---------- export for Markdown copy ---------- */
 addEventListener('claude:export', e => e.detail.setRows('#grid', items().map(w => ({
   Title: w.title || '', Year: w.year || '', Category: w.category || '', Client: w.client || '', Role: w.role || '', Description: w.desc || '',
@@ -945,7 +1102,7 @@ async function boot(saved) {
   S.restore = saved || null;
   window.claude?.hot?.snapshot?.(() => ({
     draft: S.draft ? {...S.draft, media: S.draft.media.filter(m => m.id).map(({id, type}) => ({id, type}))} : null,
-    sdraft: S.sdraft, edit: S.edit
+    sdraft: S.sdraft, tdraft: S.tdraft, edit: S.edit
   }));
   renderChrome();
   const db = await use('db');
@@ -959,6 +1116,10 @@ async function boot(saved) {
     const first = !S.loaded; S.loaded = true;
     render(); if (first) route();
   }, () => { clearTimeout(timer); const hp = $('.hempty p'); if (hp) hp.textContent = ''; S.wait = 'โหลดผลงานไม่สำเร็จ ลองรีโหลดหน้านี้อีกครั้ง'; if (S.loaded) renderGrid(); else { $('#grid').innerHTML = ''; renderGrid(); } });
+  db.doc('site/texts').onSnapshot(s => {
+    S.texts = s.exists ? {...s.data()} : {}; S.textsExists = s.exists;
+    heroSig = ''; render();
+  }, () => {});
   db.doc('site/settings').onSnapshot(s => {
     S.settings = s.exists ? {...s.data()} : {}; S.settingsSet = s.exists;
     heroSig = ''; render();
@@ -973,6 +1134,7 @@ async function boot(saved) {
     if (r.edit) setEdit(true);
     if (r.draft) openEdit(r.draft.id, {...r.draft, nw: r.draft.nw || [], rmv: r.draft.rmv || []});
     else if (r.sdraft) openSettings(r.sdraft);
+    else if (r.tdraft) openTexts(r.tdraft);
   }
 }
 const hot = window.claude?.hot;
